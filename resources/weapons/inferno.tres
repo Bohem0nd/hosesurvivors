@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/inferno.png" id="1"]
+[ext_resource type="Script" path="res://scripts/weapons/pool_cue.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/data/projectile_config.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/inferno.png" id="4"]
+
+[sub_resource type="Resource" id="Ball"]
+script = ExtResource("3")
+texture = ExtResource("4")
+speed = 370.0
+radius = 6.0
+spin = 4.0
+ricochet = true
+flaming = true
+hit_color = Color(1, 0.65, 0.15, 1)
+
+[resource]
+script = ExtResource("0")
+id = &"inferno"
+display_name = "Inferno"
+description = "Launch four flaming 8-balls across the screen."
+icon = ExtResource("1")
+behavior = ExtResource("2")
+projectile = SubResource("Ball")
+damage = 50.0
+cooldown = 0.44
+projectile_count = 4
+attack_range = 365.0
+duration = 6.0
+pierce = 999
+max_level = 1
+is_evolution = true

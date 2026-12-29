@@ -10,7 +10,7 @@
 script = ExtResource("1")
 cost = 300
 texture = ExtResource("4")
-description = "Someone moved in overnight. The curtains stay closed."
+description = "One table, one lamp, one cue. The felt is immaculate."
 
 [resource]
 script = ExtResource("0")
@@ -21,6 +21,6 @@ keeper = ExtResource("2")
 requires = Array[StringName]([&"church"])
 tiers = Array[ExtResource("1")]([SubResource("t1")])
 ruin_texture = ExtResource("3")
-ruin_description = "The door is split clean in two. The rest followed."
+ruin_description = "Every window is broken. One ball did all of them."
 position = Vector2(-430, 260)
 footprint = Vector2(58, 24)

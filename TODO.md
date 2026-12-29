@@ -41,7 +41,6 @@
 
 ## Hosetown (first draft done)
 
-- [ ] Fill in The Slayer (`resources/characters/the_slayer.tres` has only his town role; keep the `town_*` fields)
 - [ ] Design a service for each workplace
 - [ ] Playtest restoration costs
 - [ ] Town music (reuses the wasteland loop)

@@ -218,7 +218,9 @@ def forge():
     c.d.ellipse([34, b - 112, 74, b - 72], fill=INK)        # the black ball
     c.d.ellipse([36, b - 110, 72, b - 74], fill=(34, 32, 42))
     c.d.ellipse([41, b - 107, 58, b - 91], fill=(64, 62, 78))
-    c.d.ellipse([45, b - 104, 51, b - 98], fill=(190, 190, 210))
+    c.d.ellipse([42, b - 105, 47, b - 100], fill=(190, 190, 210))
+    c.d.ellipse([48, b - 100, 62, b - 86], fill=(240, 236, 224))    # The Slayer's 8
+    c.d.text((52, b - 99), "8", font=FONT, fill=INK)
     c.metal(38, b - 80, 70, b - 72, (122, 90, 50), 4)
     c.d.pieslice([40, b - 44, 92, b + 40], 180, 360, fill=INK)   # furnace mouth
     for r, col in ((23, (150, 44, 24)), (18, (232, 98, 34)), (12, (255, 176, 60)), (6, (255, 240, 170))):

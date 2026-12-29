@@ -1,7 +1,7 @@
 extends Node
 ## Headless end-to-end simulation of a run, driven by a simple bot.
 ##
-##   godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- [--god] [--bot=kite|wander|idle] [--max-time=900] [--seed=1] [--then-restart]
+##   godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- [--god] [--bot=kite|wander|idle] [--max-time=900] [--seed=1] [--hero=the_slayer] [--then-restart]
 ##
 ## --god  player cannot die (verifies the full 10-minute flow + boss + victory)
 ## --then-restart  after the run ends, start a second run and play 20 s of it
@@ -43,6 +43,8 @@ func _ready() -> void:
 			bot = arg.get_slice("=", 1)
 		elif arg == "--then-restart":
 			then_restart = true
+		elif arg.begins_with("--hero="):
+			Router.pending_character = load("res://resources/characters/%s.tres" % arg.get_slice("=", 1))
 		elif arg.begins_with("--max-time="):
 			max_time = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--seed="):

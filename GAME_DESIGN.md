@@ -40,17 +40,18 @@ kill the boss to win. Dying or winning banks **Hose Coins** for meta progression
 ## 4. Characters
 
 Every character is a `CharacterData` resource: stats, sprite, starting weapon,
-passive script and unlock rule. Only Jon Hose is playable so far; the others
+passive script and unlock rule. Jon Hose and The Slayer are playable from the start; the others
 appear in the portal as locked silhouettes and live in Hosetown once their house is restored (§10).
 
 | Hero | Title | HP | Speed | Starting weapon | Passive | Identity |
 |---|---|---|---|---|---|---|
 | **Jon Hose** | The Original | 100 | 90 | The Holy Hose | **Pressure Builds** — +1% damage & knockback per 10 s survived (cap +60%) | Area control, water |
-| Ass Man | The Glute Guardian | 130 | 84 | Cheek Clap | Glute Force — periodic push-back shockwaves | Close-range AoE, knockback |
+| Ass Man | The Glute Guardian | 130 | 84 | Break Shot | Piercing 8-balls that rebound off the screen edges | **Inferno** — four fast, flaming 8-balls | – (max level only) | **Implemented** |
+| Cheek Clap | Glute Force — periodic push-back shockwaves | Close-range AoE, knockback |
 | The Crackler | The Electric Menace | 85 | 98 | Arc Discharge | Overcharged — successive hits extend chains | Chain lightning |
 | Quakewalker | The Seismic Stride | 120 | 80 | Seismic Step | Heavy Footed — movement builds seismic energy | Movement-driven AoE |
 | The Memeweaver | The Digital Sorcerer | 80 | 92 | Meme Barrage | Viral Spread — attacks may duplicate | Projectile multiplication |
-| The Slayer | TBD | – | – | – | – | Kit and look being added separately; the hub already has his seat, house and forge |
+| **The Slayer** | The Pool Slayer | 100 | 90 | Break Shot | **Bank Shot** — a rebound lets a ball hit the same target again | Ricochets, piercing 8-balls |
 | The Shopkeeper | The Supplier | 100 | 88 | Discount Arsenal | Employee Discount — better prices, extra upgrade chances | Economy, randomness |
 
 **Names:** The Shopkeeper is Beggo, owner of Beggo's Tax & Trade, but the game always calls

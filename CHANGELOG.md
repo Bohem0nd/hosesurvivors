@@ -8,7 +8,9 @@
   to town, seats them on the Council of Hose and unlocks them. Combat is unchanged.
 - A portal in the middle of town picks the hero and the map, replacing the character select
   screen; it remembers your last choice. Runs now return to Hosetown.
-- Placeholder town art (`tools/gen_town.py`), The Slayer as the seventh hero (town role only so far), and hub tests.
+- Placeholder town art (`tools/gen_town.py`), and hub tests.
+- **The Slayer**, the second playable hero: Break Shot ricocheting 8-balls, evolving into
+  Inferno. In Hosetown he runs The Black Ball Forge.
 - Two tougher enemies: **Corrupted Meme** (fast and erratic, from 4:00) and **Outlook Demon**
   (tanky packs that lunge, from 5:30), plus a "Meeting Request" encirclement at 7:00.
 - Reinforcement waves from 3:00 onwards, and extra Corporate Bureaucrats in the last 100 seconds.

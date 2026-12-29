@@ -1,16 +1,23 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CharacterData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/character_data.gd" id="0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/town/npcs/unknown.png" id="town"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/slayer.png" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/break_shot.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/slayer_portrait.png" id="3"]
 
 [resource]
 script = ExtResource("0")
 id = &"the_slayer"
 display_name = "The Slayer"
-title = "Details to follow"
-description = "Holder of the seventh seat on the Council of Hose."
-passive_name = "To be announced"
-weapon_preview = "To be announced"
+title = "The Pool Slayer"
+description = "Silent. Precise. Deadly. Jon's best friend never misses a bank shot."
+sprite_sheet = ExtResource("1")
+select_portrait = ExtResource("3")
+foot_offset = 17.0
+starting_weapon = ExtResource("2")
+passive_name = "Bank Shot"
+passive_description = "A rebound lets a ball hit the same target again."
+implemented = true
+unlocked_by_default = true
 town_role = "Smelter, The Black Ball Forge"
-town_sprite = ExtResource("town")
-town_lines = Array[String](["...", "I kept the seventh seat warm. The furnace helped.", "The Black Ball is warm again. Do not ask what it is for."])
+town_lines = Array[String](["...", "One ball. Every wall. That's the whole job.", "The Black Ball goes in last. Always.", "Jon does the talking. I do the angles."])

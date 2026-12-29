@@ -46,7 +46,6 @@ difficulty and GPU performance.
 - ✅ Council of Hose seats, residents who return and talk, first-visit intro
 - ⬜ A service for each workplace; optional run perks
 - ⬜ More restoration tiers per building, final art, town music
-- ⬜ The Slayer: kit, portrait and town sprite
 
 ## Phase 3 — Hoseverse expansion ⬜
 

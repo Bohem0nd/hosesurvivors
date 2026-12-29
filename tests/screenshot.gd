@@ -11,6 +11,8 @@ extends Node
 ## building ids, --town-at=x,y to place the hero, --open=portal, menu or a building id,
 ## --first-visit to see the intro.
 ##
+## --hero=<character id> picks the hero, in the hub and in a run.
+##
 ## In the game scene a bot plays and auto-picks upgrades.
 
 var scene_path := "res://scenes/ui/main_menu.tscn"
@@ -56,6 +58,9 @@ func _ready() -> void:
 			Device._set_touch_mode(true)
 		elif arg == "--hold-levelup":
 			hold_levelup = true
+		elif arg.begins_with("--hero="):
+			SaveManager.data["last_character"] = arg.get_slice("=", 1)
+			Router.pending_character = load("res://resources/characters/%s.tres" % arg.get_slice("=", 1))
 		elif arg.begins_with("--coins="):
 			SaveManager.data["coins"] = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--restore="):

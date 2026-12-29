@@ -168,7 +168,8 @@ func test_portal_selection() -> void:
 	check(panel.stage.implemented, "an open map is preselected")
 	for c in Town.data.roster:
 		panel.select_hero(c)
-	check_eq(panel.character, jon, "locked heroes cannot be chosen")
+		check_eq(panel.character == c, PortalPanel.is_playable(c), "%s can be chosen only if playable" % c.id)
+	panel.select_hero(jon)
 	var open := panel.stage
 	for s in Town.data.stages:
 		if not s.implemented:

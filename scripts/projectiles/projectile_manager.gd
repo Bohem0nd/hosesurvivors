@@ -25,6 +25,7 @@ func spawn(config: ProjectileConfig, pos: Vector2, dir: Vector2, damage: float, 
 		return null
 	var p: Projectile = _pool.acquire()
 	p.config = config
+	p.queue_redraw()
 	p.texture = config.texture
 	p.position = pos
 	p.velocity = dir * config.speed
@@ -70,8 +71,14 @@ func _process(delta: float) -> void:
 		var p := active[i]
 		i -= 1
 		p.position += p.velocity * delta
+		if p.config.ricochet:
+			_bank(p)
+		if p.config.flaming:
+			ctx.particles.burst(p.position, 1, Color("ff6514"), 8, 32, 0.13, 3)
 		if p.config.spin != 0.0:
 			p.rotation += p.config.spin * delta
+			if p.config.flaming:
+				p.queue_redraw()
 		p.life -= delta
 		var dead := p.life <= 0.0
 		if dead:
@@ -108,3 +115,18 @@ func _expire_effect(p: Projectile) -> void:
 	if p.config.leaves_puddle and p.team == Team.PLAYER:
 		ctx.rings.puddle(p.position, 5.0 * p.scale.x, 1.4, Color(0.2, 0.42, 0.75, 0.45))
 		ctx.particles.burst(p.position, 2, p.config.hit_color, 10.0, 40.0, 0.25, 1.0)
+
+
+func _bank(p: Projectile) -> void:
+	var half := Device.view_size() * 0.5 - Vector2.ONE * p.radius
+	var local := p.position - ctx.camera.position
+	for axis in 2:
+		if absf(local[axis]) <= half[axis]:
+			continue
+		var side := signf(local[axis])
+		local[axis] = side * half[axis]
+		# A moving camera can catch a ball already travelling inward.
+		if p.velocity[axis] * side > 0:
+			p.velocity[axis] *= -1
+			p.hit_uids.clear()
+	p.position = ctx.camera.position + local

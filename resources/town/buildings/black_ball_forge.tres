@@ -10,7 +10,7 @@
 script = ExtResource("1")
 cost = 400
 texture = ExtResource("4")
-description = "The furnace roars. The Black Ball is back on its perch."
+description = "The furnace roars. Every 8-ball is cast black, heavy and perfectly round."
 
 [resource]
 script = ExtResource("0")
