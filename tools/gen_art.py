@@ -11,6 +11,8 @@ import random
 
 from PIL import Image, ImageDraw
 
+import gen_jon as gen_jon_sheet
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "sprites")
 T = (0, 0, 0, 0)
 
@@ -63,58 +65,9 @@ def silhouette(img, color=(14, 12, 20, 255)):
 # --------------------------------------------------------------------------
 # Jon Hose
 # --------------------------------------------------------------------------
-JON_PAL = {
-    "O": (12, 10, 14), "H": (58, 36, 24), "S": (224, 172, 128), "s": (188, 134, 96),
-    "e": (20, 20, 30), "B": (30, 30, 38), "b": (58, 58, 72), "P": (44, 48, 66),
-    "p": (30, 32, 46), "K": (22, 18, 18), "G": (70, 120, 70),
-}
-JON_TOP = [
-    "....OOOOOOO.....",
-    "...OHHHHHHHO....",
-    "...OHHHHHHHHO...",
-    "...OHHSSSSSSO...",
-    "...OHSSeSSeSO...",
-    "...OSSSSSSSSO...",
-    "....OSSsssSO....",
-    "..OOOOOSSOOOO...",
-    ".OBBBBBBBBBBBO..",
-    "OSSBBbBBBbBBSSO.",
-    "OSSSBBBBBBBSSSO.",
-    "OSSOBBBBBBBOSSO.",
-    "OSsOBBBBBBBOsSO.",
-    ".OSOBBBBBBBOSO..",
-    ".OSOBBBBBBBOSO..",
-    "..OOPPPPPPPOO...",
-    "...OPPPPPPPO....",
-    "...OPPPOPPPO....",
-]
-JON_LEGS = {
-    "idle": ["...OPPPOPPPO....", "...OPPPOPPPO....", "...OPPO.OPPO....", "...OPpO.OPpO....",
-             "..OKKKO.OKKKO...", "..OOOOO.OOOOO..."],
-    "a": ["...OPPPOPPPO....", "..OPPPO.OPPPO...", ".OPPPO...OPPO...", ".OPpO....OPpO...",
-          "OKKKO....OKKKO..", "OOOOO....OOOOO.."],
-    "b": ["...OPPPOPPPO....", "...OPPPPPPO.....", "....OPPPPO......", "....OPpPpO......",
-          "...OKKKKKKO.....", "...OOOOOOOO....."],
-    "c": ["...OPPPOPPPO....", "..OPPPO.OPPPO...", "..OPPO...OPPPO..", "..OPpO....OPpO..",
-          ".OKKKO....OKKKO.", ".OOOOO....OOOOO."],
-}
-
-
-def jon_frame(legs, dy=0):
-    img = from_ascii(JON_TOP + JON_LEGS[legs], JON_PAL)
-    if dy:
-        out = Image.new("RGBA", img.size, T)
-        out.paste(img.crop((0, 0, 16, 18)), (0, dy))
-        out.paste(img.crop((0, 18, 16, 24)), (0, 18))
-        return out
-    return img
-
-
 def gen_jon():
-    frames = [jon_frame("idle"), jon_frame("idle", 1),
-              jon_frame("a"), jon_frame("b", 1), jon_frame("c"), jon_frame("b", 1)]
-    save(sheet(frames), "characters/jon_hose.png")  # 6 frames 16x24: idle x2, walk x4
-    save(silhouette(frames[0]), "characters/locked_silhouette.png")
+    gen_jon_sheet.main()   # the hero himself is drawn by tools/gen_jon.py
+    # Loose nozzle, for characters whose sheet has no hose aim rows.
     nozzle = from_ascii([
         "................",
         "...OOOOOOOOO....",

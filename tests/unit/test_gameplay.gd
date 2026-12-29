@@ -109,3 +109,47 @@ func test_stage_data_is_sane() -> void:
 		has_elite = has_elite or event.enemy.tier == EnemyData.Tier.ELITE
 	check(types.size() >= 3, "at least three basic enemy archetypes")
 	check(has_elite, "has an elite event")
+
+
+func test_jon_holds_and_aims_the_hose() -> void:
+	var game := make_game()
+	var player := game.ctx.player
+	var body := player._body
+	check(player.holds_hose(), "Jon's sheet has aim rows")
+	var middle := player.data.aim_rows / 2
+	player.aim_hose(0.0)
+	check(not body.flip_h, "aims right")
+	check_eq(body.frame_coords.y, middle, "level row")
+	check(player.muzzle_position().x > player.position.x + 10.0, "muzzle on the right")
+	player.aim_hose(PI)
+	check(body.flip_h, "aims left")
+	check_eq(body.frame_coords.y, middle, "level row, mirrored")
+	check(player.muzzle_position().x < player.position.x - 10.0, "muzzle on the left")
+	player.aim_hose(-PI * 0.5)
+	check_eq(body.frame_coords.y, 0, "top row aims up")
+	check(body.flip_h, "straight up keeps the current side")
+	player.aim_hose(PI * 0.5)
+	check_eq(body.frame_coords.y, player.data.aim_rows - 1, "bottom row aims down")
+	await free_game(game)
+
+
+func test_hose_jet_reaches_a_lone_target_from_every_angle() -> void:
+	var game := make_game()
+	var ctx := game.ctx
+	var hose := ctx.player.weapons.get_weapon(&"holy_hose") as HoseWeapon
+	var origin := ctx.player.position
+	for dist: float in [11.0, 20.0, 31.0, 45.0, 110.0]:
+		for i in 24:
+			var dir := Vector2.from_angle(TAU * i / 24.0)
+			var enemy := ctx.enemies.spawn(load(DRY_ONE), origin + dir * dist)
+			hose._target = enemy
+			ctx.player.aim_hose(dir.angle())
+			ctx.projectiles.clear_team(ProjectileManager.Team.PLAYER)
+			hose._emit(origin, dir.angle())
+			var drop := ctx.projectiles.active[0]
+			var closest := Geometry2D.get_closest_point_to_segment(enemy.position, drop.position,
+					drop.position + drop.velocity * drop.life)
+			check(closest.distance_to(enemy.position) <= enemy.radius + drop.radius,
+					"jet misses at %d px, %d degrees" % [dist, 15 * i])
+			ctx.enemies.clear_normals()
+	await free_game(game)

@@ -1,7 +1,7 @@
 # HOSE SURVIVORS — Asset Guide
 
 Everything under `assets/sprites` and `assets/audio` is a **generated placeholder**
-(`tools/gen_art.py`, `tools/gen_audio.py`). To replace one, overwrite the file
+(`tools/gen_art.py`, `tools/gen_jon.py`, `tools/gen_audio.py`). To replace one, overwrite the file
 with the same name and frame layout — no code or data changes needed. To use a
 different size or frame count, edit the matching `.tres` in `resources/`.
 
@@ -20,16 +20,23 @@ different size or frame count, edit the matching `.tres` in `resources/`.
 
 | File | Frame | Frames | Notes |
 |---|---|---|---|
-| `jon_hose.png` | 16×24 | 6 (idle ×2, walk ×4) | Placeholder exists |
-| `locked_silhouette.png` | 16×24 | 1 | Roster silhouette for locked heroes |
+| `jon_hose.png` | 48×48 | 12 columns (idle ×4, walk ×8) × 17 rows | One row per hose aim angle, see below |
+| `locked_silhouette.png` | 48×48 | 1 | Roster silhouette for locked heroes |
 
 Target for final art: 24×32 or 32×32 per frame, idle 4 f, walk 6–8 f, hurt 1 f,
 death 4–6 f. Frame ranges are set on `CharacterData` (`frame_count`, `idle_frames`, `walk_frames`).
 
+**Held hose:** Jon is drawn holding his hose, fed from the water tank on his back.
+Row 0 aims straight up, the middle row level, the last row straight down (11.25° steps);
+the game mirrors the sheet to aim left. `tools/gen_jon.py` draws it. If the nozzle moves,
+update `aim_pivot`, `aim_pivot_steep` and `muzzle_length` in `jon_hose.tres` so the water
+still leaves the tip. Characters with `aim_rows = 1` use a plain strip plus `hose_nozzle.png`.
+
 **Canon (must be respected):**
 
 - **Jon Hose** — muscular, heavily built; short dark-brown hair; fitted black
-  T-shirt; dark pants; enormous industrial hose with a brass-and-black nozzle.
+  T-shirt; dark pants; enormous industrial hose with a brass-and-black nozzle, attached to a
+  steel water tank on his back.
 - **Ass Man** — glossy royal-blue bodysuit, large gold "ASS MAN" lettering,
   metallic gold gloves, boots and belt.
 - **The Crackler** — youthful; short dark buzz cut; black leather jacket;
@@ -42,7 +49,7 @@ death 4–6 f. Frame ranges are set on `CharacterData` (`frame_count`, `idle_fra
 
 | File | Size | Notes |
 |---|---|---|
-| `hose_nozzle.png` | 16×8 | Points right; rotates around its left third. Brass + black |
+| `hose_nozzle.png` | 16×8 | Points right; rotates around its left third. Brass + black. Only for characters without aim rows |
 | `water_droplet.png` | 13×5 | Points right; bright head, darker tail |
 | `judgment_torrent.png` | 16×6 | Evolved droplet; white core, gold tail |
 | `dust_orb.png` | 8×6 | Boss projectile; spins |

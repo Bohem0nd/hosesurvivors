@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- New Jon Hose sprite (48×48): 8-frame walk cycle, 4-frame idle, drawn holding his hose at
+  17 aim angles. He turns towards the enemy he is hosing and steps backwards when retreating.
+- The hose now runs to a water tank on Jon's back instead of trailing along the ground.
 - Mobile and tablet support for the web build:
   - Floating virtual joystick (touch anywhere, drag to move) and an on-screen pause button.
   - The viewport adapts to the screen's shape (from 640×360 up to 864×480), so phones

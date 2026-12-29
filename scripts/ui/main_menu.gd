@@ -1,8 +1,7 @@
 extends Control
 ## Title screen.
 
-const JON := preload("res://assets/sprites/characters/jon_hose.png")
-const NOZZLE := preload("res://assets/sprites/weapons/hose_nozzle.png")
+const JON := preload("res://resources/characters/jon_hose.tres")
 const TAGLINES := [
 	"In a world gone dry... one man brought a hose.",
 	"Now with 100% more hose.",
@@ -36,16 +35,10 @@ func _ready() -> void:
 	frame.add_child(MenuHelpers.centered_label(TAGLINES.pick_random(), 118, 8, UiTheme.TEXT))
 
 	var jon := Sprite2D.new()
-	jon.texture = JON
-	jon.hframes = 6
-	jon.scale = Vector2(5, 5)
-	jon.position = Vector2(140, 240)
+	jon.texture = JON.portrait()
+	jon.scale = Vector2(4, 4)
+	jon.position = Vector2(140, 228)
 	frame.add_child(jon)
-	var nozzle := Sprite2D.new()
-	nozzle.texture = NOZZLE
-	nozzle.scale = Vector2(5, 5)
-	nozzle.position = Vector2(185, 252)
-	frame.add_child(nozzle)
 
 	var box := VBoxContainer.new()
 	box.position = Vector2(245, 170)

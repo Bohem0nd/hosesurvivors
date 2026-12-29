@@ -11,6 +11,19 @@ extends Resource
 @export var frame_count: int = 6
 @export var idle_frames: Vector2i = Vector2i(0, 1)   # first, last
 @export var walk_frames: Vector2i = Vector2i(2, 5)
+@export var walk_fps: float = 8.0                    # at base move speed
+## Distance from the frame's centre down to the soles (0 = bottom of the frame).
+@export var foot_offset: float = 0.0
+
+@export_group("Held hose")
+## Above 1, the sheet has one row per hose aim angle, straight up to straight
+## down, and the character is drawn holding the hose. 1 = plain strip.
+@export var aim_rows: int = 1
+## Rear end of the drawn nozzle from the frame's centre, facing right: when
+## aiming level, and when aiming straight up or down.
+@export var aim_pivot: Vector2 = Vector2.ZERO
+@export var aim_pivot_steep: Vector2 = Vector2.ZERO
+@export var muzzle_length: float = 14.0
 
 @export_group("Stats")
 @export var max_health: float = 100.0
@@ -31,3 +44,12 @@ extends Resource
 @export var unlocked_by_default: bool = false
 @export var unlock_cost: int = 0
 @export var unlock_hint: String
+
+
+## First idle frame (hose level), for menus.
+func portrait() -> AtlasTexture:
+	var size := Vector2(sprite_sheet.get_width() / frame_count, sprite_sheet.get_height() / aim_rows)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sprite_sheet
+	atlas.region = Rect2(Vector2(size.x * idle_frames.x, size.y * (aim_rows / 2)), size)
+	return atlas
