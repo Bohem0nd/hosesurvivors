@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/jon_hose.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/church_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/church.png" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/town/council_panel.gd" id="5"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 75
+texture = ExtResource("4")
+description = "The font runs again. The Council of Hose has a roof to convene under."
+
+[resource]
+script = ExtResource("0")
+id = &"church"
+display_name = "The Church of the Holy Hose"
+kind = 0
+keeper = ExtResource("2")
+requires = Array[StringName]([&"house_jon_hose"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "The spire has fallen and the font is dust. The Council of Hose met here once."
+position = Vector2(0, -120)
+footprint = Vector2(140, 44)
+panel_script = ExtResource("5")

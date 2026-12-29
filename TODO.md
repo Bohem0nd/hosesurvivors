@@ -39,6 +39,13 @@
 - [ ] Boss can be obscured by a dense horde
 - [ ] No options menu yet: volume and screen shake are only editable in `user://save.json`
 
+## Hosetown (first draft done)
+
+- [ ] Decide who the seventh hero is (`resources/characters/the_seventh.tres` is a placeholder)
+- [ ] Design a service for each workplace
+- [ ] Playtest restoration costs
+- [ ] Town music (reuses the wasteland loop)
+
 ## Next up (Phase 2)
 
 - [ ] Generic `ProjectileWeapon`, `AuraWeapon`, `OrbitWeapon` behaviors

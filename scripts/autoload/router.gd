@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Scene switching with a quick fade.
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
-const CHARACTER_SELECT := "res://scenes/ui/character_select.tscn"
+const TOWN := "res://scenes/town.tscn"
 const GAME := "res://scenes/game.tscn"
 const DEFAULT_STAGE := "res://resources/stages/dry_wastelands.tres"
 
@@ -27,8 +27,8 @@ func goto_menu() -> void:
 	_change(MAIN_MENU)
 
 
-func goto_character_select() -> void:
-	_change(CHARACTER_SELECT)
+func goto_town() -> void:
+	_change(TOWN)
 
 
 func start_run(character: CharacterData, stage: StageData = null) -> void:

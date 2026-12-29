@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/jon_hose.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_jon_hose_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_jon_hose.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 25
+texture = ExtResource("4")
+description = "Home. There is a hook by the door for the hose, and a second hook for the other hose."
+
+[resource]
+script = ExtResource("0")
+id = &"house_jon_hose"
+display_name = "Jon's House"
+kind = 1
+keeper = ExtResource("2")
+requires = Array[StringName]([])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "Four walls, if you count generously. The hose rack is still standing."
+position = Vector2(150, 300)
+footprint = Vector2(58, 24)

@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/character_data.gd" id="0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/npcs/ass_man.png" id="town"]
 
 [resource]
 script = ExtResource("0")
@@ -14,5 +15,6 @@ damage_multiplier = 1.0
 passive_name = "Glute Force"
 passive_description = "Periodic shockwaves push enemies away."
 weapon_preview = "Cheek Clap - shockwaves that damage nearby enemies."
-unlock_cost = 500
-unlock_hint = "Arrives in Phase 3: Hoseverse Expansion."
+town_role = "Head Coach, Glute Force Academy"
+town_sprite = ExtResource("town")
+town_lines = Array[String](["Hosetown skipped leg day for ten years. Look at it.", "The foundations are weak. Yours don't have to be.", "Squat. Rise. Rebuild. In that order."])

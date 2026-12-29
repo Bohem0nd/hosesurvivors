@@ -23,7 +23,10 @@ defeat bosses and restore moisture to the Hoseverse.
 
 ## 3. Core loop
 
-Pick a hero → enter a stage → move (weapons fire automatically) → kill enemies →
+Walk Hosetown → enter the portal, pick a hero and a map → run (below) → bank Hose
+Coins → restore a building → repeat.
+
+A run: enter a stage → move (weapons fire automatically) → kill enemies →
 collect XP droplets → level up → pick 1 of 3 upgrades → repeat while the stage
 escalates → elites at set times → boss when the clock hits the stage duration →
 kill the boss to win. Dying or winning banks **Hose Coins** for meta progression.
@@ -37,8 +40,8 @@ kill the boss to win. Dying or winning banks **Hose Coins** for meta progression
 ## 4. Characters
 
 Every character is a `CharacterData` resource: stats, sprite, starting weapon,
-passive script and unlock rule. Only Jon Hose is playable in Phase 1; the others
-appear on the roster as locked silhouettes.
+passive script and unlock rule. Only Jon Hose is playable so far; the others
+appear in the portal as locked silhouettes and live in Hosetown once their house is restored (§10).
 
 | Hero | Title | HP | Speed | Starting weapon | Passive | Identity |
 |---|---|---|---|---|---|---|
@@ -47,6 +50,7 @@ appear on the roster as locked silhouettes.
 | The Crackler | The Electric Menace | 85 | 98 | Arc Discharge | Overcharged — successive hits extend chains | Chain lightning |
 | Quakewalker | The Seismic Stride | 120 | 80 | Seismic Step | Heavy Footed — movement builds seismic energy | Movement-driven AoE |
 | The Memeweaver | The Digital Sorcerer | 80 | 92 | Meme Barrage | Viral Spread — attacks may duplicate | Projectile multiplication |
+| The Seventh | *Placeholder* | – | – | – | – | Seat reserved; identity to be decided |
 | The Shopkeeper | The Supplier | 100 | 88 | Discount Arsenal | Employee Discount — better prices, extra upgrade chances | Economy, randomness |
 
 **Canon appearances** (do not deviate): see `ASSET_GUIDE.md` §Characters. Where canon
@@ -160,10 +164,34 @@ the Holy Hose, Hólmsheiði Prison, Stockholm+ Hotel, The HoseZone Layer, The Fi
 | Magnet | Vacuum all XP and coins |
 | Supply Crate | Free 3-choice upgrade (elite drop) |
 
-## 10. Meta progression (Phase 4)
+## 10. Hosetown and meta progression
 
-Hose Coins persist today (`user://save.json`) along with lifetime stats. Planned
-spends: character unlocks, permanent stat upgrades, rerolls/banishes, achievements.
+**Hosetown** is the hub between runs and the frame for all meta progression. On the
+first visit everything is a ruin except the portal in the middle. Hose Coins earned in
+runs pay for restorations; a winning run earns roughly 500. Progress is kept in
+`user://save.json`.
+
+- **Houses** (7): restoring one brings its hero back to town, fills their seat on the
+  **Council of Hose** and unlocks them as a playable hero (once their kit is built).
+- **Workplaces** (8): each is run by a hero and needs that hero's house first.
+- All seven seats filled = the Council is restored.
+
+| Building | Keeper | Cost | Needs |
+|---|---|---|---|
+| Jon's House | Jon Hose | 25 | – |
+| The Church of the Holy Hose (Council seats) | Jon Hose | 75 | Jon's House |
+| Hose Farms | Jon Hose | 100 | Church |
+| Other six houses | their hero | 150–300 | Church |
+| Glute Force Academy | Ass Man | 200 | their house |
+| CrackleGrid | The Crackler | 200 | their house |
+| Groundbreakers Inc. | Quakewalker | 250 | their house |
+| The Meme Foundry | The Memeweaver | 250 | their house |
+| Beggo's Tax & Trade | The Shopkeeper | 300 | their house |
+| The Black Ball Forge | The Seventh (placeholder) | 400 | their house |
+
+Restoring the town does **not** change combat yet. Each restoration tier can carry stat
+perks, and each building can have its own services panel; both are empty for now except
+for the Church, which shows the Council. Costs are a first guess, not playtested.
 
 ## 11. Presentation
 
@@ -177,4 +205,6 @@ get letterbox bars and a warning banner. Audio is all hook-driven
 - Elite/boss roster per stage and whether stages have unique modifiers.
 - Evolution requirements for the non-Hose weapons.
 - Whether The Shopkeeper introduces a mid-run shop or works through crates only.
+- Who is the seventh hero? They hold a Council seat, a house and The Black Ball Forge.
+- What each restored workplace offers (shop, training, crafting, …) and whether any of it affects runs.
 - Final look of The Memeweaver and The Shopkeeper (needs canon reference).

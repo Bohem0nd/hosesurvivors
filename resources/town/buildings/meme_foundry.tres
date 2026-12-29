@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/the_memeweaver.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/meme_foundry_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/meme_foundry.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 250
+texture = ExtResource("4")
+description = "The presses are warm. Fresh memes, cast daily."
+
+[resource]
+script = ExtResource("0")
+id = &"meme_foundry"
+display_name = "The Meme Foundry"
+kind = 0
+keeper = ExtResource("2")
+requires = Array[StringName]([&"house_the_memeweaver"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "The presses that once cast the Council's finest memes are choked with dust."
+position = Vector2(-260, -150)
+footprint = Vector2(114, 34)

@@ -86,6 +86,8 @@ func _build_world(character: CharacterData, stage: StageData) -> void:
 	ctx.projectiles.setup(ctx)
 	ctx.pickups.setup(ctx)
 	ctx.player.setup(character, ctx)
+	for perk in Town.perks():
+		ctx.player.stats.apply(perk)
 	ctx.camera.target = ctx.player
 	ctx.camera.make_current()
 

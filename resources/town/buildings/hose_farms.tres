@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/jon_hose.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/hose_farms_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/hose_farms.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 100
+texture = ExtResource("4")
+description = "Rows of young hoses, straight and green. Ripe by autumn."
+
+[resource]
+script = ExtResource("0")
+id = &"hose_farms"
+display_name = "Hose Farms"
+kind = 0
+keeper = ExtResource("2")
+requires = Array[StringName]([&"church"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "Nothing has been harvested here in years. The weeds have formed a union."
+position = Vector2(-20, 310)
+footprint = Vector2(150, 34)

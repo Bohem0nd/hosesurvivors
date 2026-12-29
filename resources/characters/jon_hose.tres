@@ -33,3 +33,5 @@ passive_script = ExtResource("3")
 passive_params = {"interval": 10.0, "step": 0.01, "cap": 0.6}
 implemented = true
 unlocked_by_default = true
+town_role = "Keeper of the Church and Hose Farms"
+town_lines = Array[String](["The dust settles where I stand.", "One building at a time.", "The hose must flow."])

@@ -23,10 +23,10 @@
 
 ```
 assets/        sprites/ audio/ fonts/ shaders/   (all placeholders are generated; see ASSET_GUIDE.md)
-resources/     characters/ weapons/ projectiles/ enemies/ upgrades/ stages/   (.tres data)
-scenes/        game.tscn, ui/main_menu.tscn, ui/character_select.tscn
+resources/     characters/ weapons/ projectiles/ enemies/ upgrades/ stages/ town/   (.tres data)
+scenes/        town.tscn (hub), game.tscn, ui/main_menu.tscn
 scripts/
-  autoload/    Events, InputSetup, SaveManager, AudioManager, RunState, UiTheme, Router
+  autoload/    Events, InputSetup, SaveManager, AudioManager, RunState, UiTheme, Town, Device, Router
   data/        Resource class definitions (CharacterData, WeaponData, EnemyData, …)
   core/        StatBlock, Stats, SpatialGrid, ObjectPool, GameContext
   components/  HealthComponent
@@ -38,7 +38,8 @@ scripts/
   progression/ UpgradeSystem, UpgradeOffer
   effects/     ParticleField, RingField, DamageNumbers, GameCamera, TelegraphZone
   world/       Ground
-  ui/          Hud, LevelUpScreen, PauseMenu, EndScreen, menus, PixelBar
+  town/        TownHub, TownHero, TownObject (→ TownPortal, TownBuilding, TownNpc), TownGround
+  ui/          Hud, LevelUpScreen, PauseMenu, EndScreen, menus, PixelBar; town/ TownHud, TownPanel (→ PortalPanel, BuildingPanel, TownMenu)
   game/        Game (run orchestrator)
 tests/         unit tests, headless run simulation, screenshot tool
 tools/         placeholder art + audio generators (Python)
@@ -59,6 +60,7 @@ paths/frame layout) or by pointing a `.tres` at a new texture.
 | `AudioManager` | `play(&"id")` sound hooks → `assets/audio/sfx/<id>.wav`; voice pool, per-id throttling, music |
 | `RunState` | The current run: clock, kills, coins, XP/level curve, boss phase, result |
 | `UiTheme` | Builds the UI `Theme`, palette constants, pixel-font label factory |
+| `Town` | Hosetown rules: restoration levels, costs, requirements, Council seats, perks. No visuals |
 | `Router` | Scene changes with fade; carries the chosen character/stage into the game scene |
 
 ## 4. A run at runtime
@@ -133,6 +135,21 @@ in a single `_draw` from packed arrays with hard caps.
 **UI** — code-built Controls sharing `UiTheme.theme`. Note: Godot themes do not
 propagate through `CanvasLayer`, so each layer's root Control assigns the theme.
 
+**Hosetown** — `TownHub` builds the hub from `resources/town/hosetown.tres`
+(`TownData`: roster, maps, buildings, bounds). `Town` owns the rules and
+`SaveManager.data["buildings"]` stores tiers built per building id. Everything usable is a
+`TownObject` (`solid_rect()`, `prompt()`, `interact(hub)`); the hub focuses the nearest one.
+Panels extend `TownPanel` and pause the tree. To extend it:
+
+| To add | Do this |
+|---|---|
+| A building | New `BuildingData` `.tres` in `resources/town/buildings/`, listed in `hosetown.tres`. Paths, collision and coins follow |
+| An upgrade level | Append a `BuildingTier` (cost, texture, text) to the building's `tiers` |
+| A run bonus | Add `StatModifier`s to a tier's `perks`; `Game` applies them at run start |
+| A shop or other service | Script extending `BuildingPanel`, override `_build_services()`, set it as `panel_script` (see `CouncilPanel`) |
+| A hero | `CharacterData` in the `roster` plus a HOME building with them as `keeper`; set `implemented` when playable |
+| A map | `StageData` in `stages`; `implemented = false` shows it sealed |
+
 ## 6. Performance
 
 | Technique | Where |
@@ -156,7 +173,7 @@ software renderer in CI is not representative.
 | Command | What it checks |
 |---|---|
 | `godot --headless --import` | Project imports and every script parses |
-| `godot --headless --fixed-fps 60 res://tests/run_tests.tscn` | 22 unit/integration tests (stats, grid, pool, health, XP curve, offers, evolution, damage, shields, pierce, pickups, armor/death, stage data) |
+| `godot --headless --fixed-fps 60 res://tests/run_tests.tscn` | Unit/integration tests (Hosetown, touch, stats, grid, pool, health, XP curve, offers, evolution, damage, shields, pierce, pickups, armor/death, stage data) |
 | `godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- --god` | A bot plays the full 10 minutes, kills the boss, reaches the victory screen |
 | `… sim_run.tscn -- --bot=idle --then-restart` | Defeat flow, then restart into a second run |
 | `xvfb-run -a godot … res://tests/screenshot.tscn -- --scene=… --at=…` | Screenshots for visual review |

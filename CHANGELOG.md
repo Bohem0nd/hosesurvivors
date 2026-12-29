@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Added
+- **Hosetown**, a walkable hub between runs. Spend Hose Coins to restore the Church of the
+  Holy Hose, seven other workplaces and seven houses. Restoring a house brings that hero back
+  to town, seats them on the Council of Hose and unlocks them. Combat is unchanged.
+- A portal in the middle of town picks the hero and the map, replacing the character select
+  screen; it remembers your last choice. Runs now return to Hosetown.
+- Placeholder town art (`tools/gen_town.py`), a placeholder seventh hero, and hub tests.
 - Two tougher enemies: **Corrupted Meme** (fast and erratic, from 4:00) and **Outlook Demon**
   (tanky packs that lunge, from 5:30), plus a "Meeting Request" encirclement at 7:00.
 - Reinforcement waves from 3:00 onwards, and extra Corporate Bureaucrats in the last 100 seconds.
