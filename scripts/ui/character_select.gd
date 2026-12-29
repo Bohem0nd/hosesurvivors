@@ -91,16 +91,12 @@ func _make_card(character: CharacterData) -> Button:
 
 	var sprite := TextureRect.new()
 	if playable and character.sprite_sheet != null:
-		var atlas := AtlasTexture.new()
-		atlas.atlas = character.sprite_sheet
-		var fw := character.sprite_sheet.get_width() / character.frame_count
-		atlas.region = Rect2(0, 0, fw, character.sprite_sheet.get_height())
-		sprite.texture = atlas
+		sprite.texture = character.portrait()
 	else:
 		sprite.texture = SILHOUETTE
 	sprite.stretch_mode = TextureRect.STRETCH_SCALE
-	sprite.size = Vector2(48, 72)
-	sprite.position = Vector2(CARD.x * 0.5 - 24, 6)
+	sprite.size = Vector2(96, 96)
+	sprite.position = Vector2(CARD.x * 0.5 - 48, 0)
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(sprite)
 
