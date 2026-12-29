@@ -1,7 +1,7 @@
 # HOSE SURVIVORS
 
 A humorous 2D bullet-heaven roguelite set in the Cinematic Universe of Jon Hose.
-Survive ten minutes in The Dry Wastelands, evolve the Holy Hose, and stop the Great Drying.
+Rebuild the ruined town of Hosetown and bring the Council of Hose home: step through the portal, survive ten minutes in The Dry Wastelands, evolve the Holy Hose, and stop the Great Drying.
 
 **Status:** v0.1.0 — Phase 1 vertical slice (playable start to finish, placeholder art and audio).
 
@@ -37,6 +37,7 @@ godot
 |---|---|---|---|
 | Move | WASD / arrow keys | Left stick / d-pad | Put a finger down anywhere and drag |
 | Pause | Esc / P | Start | **II** button, top right |
+| Interact (Hosetown) | E / Enter / Space, or click the prompt | A | Tap the prompt |
 | Menus | Arrows + Enter, or mouse | Stick/d-pad + A | Tap |
 
 On phones and tablets, play in landscape. The game fills the screen whatever its
@@ -83,6 +84,10 @@ Requires Python 3 with Pillow.
 
 ```bash
 python3 tools/gen_art.py
+```
+
+```bash
+python3 tools/gen_town.py
 ```
 
 ```bash

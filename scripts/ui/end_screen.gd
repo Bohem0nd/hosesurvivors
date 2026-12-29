@@ -58,7 +58,7 @@ func open(victory: bool, coins_before: int) -> void:
 	frame.add_child(box)
 	var retry := MenuHelpers.button("HOSE AGAIN", func() -> void: Router.start_run(RunState.character, RunState.stage))
 	box.add_child(retry)
-	box.add_child(MenuHelpers.button("MAIN MENU", Router.goto_menu))
+	box.add_child(MenuHelpers.button("BACK TO HOSETOWN", Router.goto_town))
 	retry.grab_focus.call_deferred()
 
 	root.modulate.a = 0.0

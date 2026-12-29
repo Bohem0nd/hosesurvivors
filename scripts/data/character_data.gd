@@ -45,8 +45,14 @@ extends Resource
 @export_group("Unlock")
 @export var implemented: bool = false
 @export var unlocked_by_default: bool = false
-@export var unlock_cost: int = 0
-@export var unlock_hint: String
+
+@export_group("Hosetown")
+## Their job in the hub, e.g. "Chief Engineer, CrackleGrid".
+@export var town_role: String
+## Standing picture for the hub, feet at the bottom. Without one, the first idle frame.
+@export var town_sprite: Texture2D
+## Things they say when talked to in the hub.
+@export var town_lines: Array[String] = []
 
 
 ## First idle frame (hose level), for menus.

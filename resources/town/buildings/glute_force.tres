@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/ass_man.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/glute_force_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/glute_force.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 200
+texture = ExtResource("4")
+description = "Open all hours. Every day is leg day."
+
+[resource]
+script = ExtResource("0")
+id = &"glute_force"
+display_name = "Glute Force Academy"
+kind = 0
+keeper = ExtResource("2")
+requires = Array[StringName]([&"house_ass_man"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "The mirrors are cracked. The spirit is not."
+position = Vector2(270, 40)
+footprint = Vector2(112, 34)

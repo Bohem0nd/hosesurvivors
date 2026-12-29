@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/ass_man.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_ass_man_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_ass_man.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 150
+texture = ExtResource("4")
+description = "Reinforced seating throughout."
+
+[resource]
+script = ExtResource("0")
+id = &"house_ass_man"
+display_name = "Ass Man's House"
+kind = 1
+keeper = ExtResource("2")
+requires = Array[StringName]([&"church"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "The chairs are all broken. Every one. From sitting."
+position = Vector2(450, 40)
+footprint = Vector2(58, 24)

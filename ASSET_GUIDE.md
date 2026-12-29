@@ -1,7 +1,7 @@
 # HOSE SURVIVORS — Asset Guide
 
 Everything under `assets/sprites` and `assets/audio` is a **generated placeholder**
-(`tools/gen_art.py`, `tools/gen_jon.py`, `tools/gen_audio.py`). To replace one, overwrite the file
+(`tools/gen_art.py`, `tools/gen_jon.py`, `tools/gen_town.py`, `tools/gen_audio.py`). To replace one, overwrite the file
 with the same name and frame layout — no code or data changes needed. To use a
 different size or frame count, edit the matching `.tres` in `resources/`.
 
@@ -91,6 +91,16 @@ Final targets: 4-frame walk loops, optional 1-frame hurt. `EnemyData.hframes` an
 | `skull.png` | 7×6 | |
 
 Props and their spawn weights are listed on `resources/stages/dry_wastelands.tres`.
+
+## Hosetown (`assets/sprites/town/`)
+
+| File | Size | Notes |
+|---|---|---|
+| `buildings/<id>.png`, `<id>_ruin.png` | any; now 118–168 wide, houses 82×84 | Anchored bottom-centre; the walls end 4 px above the bottom edge, below that is steps/rubble. Keep both versions the same width. Solid ground area is `footprint` in the building's `.tres` |
+| `portal.png` | 72×80 × 8 frames | Looping swirl |
+| `grass_patch.png` | 96×56 | Shown around restored buildings |
+| `npcs/<hero>.png` | 28×38 | Standing, feet at the bottom. Set as `town_sprite` on the hero |
+| `npcs/unknown.png` | 28×38 | Silhouette for heroes without a canon look |
 
 ## Effects / UI
 

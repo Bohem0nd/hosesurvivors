@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/the_shopkeeper.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/beggos_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/beggos.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 300
+texture = ExtResource("4")
+description = "Under old management. Prices include tax, and further tax."
+
+[resource]
+script = ExtResource("0")
+id = &"beggos"
+display_name = "Beggo's Tax & Trade"
+kind = 0
+keeper = ExtResource("2")
+requires = Array[StringName]([&"house_the_shopkeeper"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "The shelves are bare. The outstanding tax is somehow still accruing."
+position = Vector2(-270, 40)
+footprint = Vector2(100, 34)

@@ -39,6 +39,12 @@
 - [ ] Boss can be obscured by a dense horde
 - [ ] No options menu yet: volume and screen shake are only editable in `user://save.json`
 
+## Hosetown (first draft done)
+
+- [ ] Design a service for each workplace
+- [ ] Playtest restoration costs
+- [ ] Town music (reuses the wasteland loop)
+
 ## Next up (Phase 2)
 
 - [ ] Generic `ProjectileWeapon`, `AuraWeapon`, `OrbitWeapon` behaviors

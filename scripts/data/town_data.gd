@@ -1,0 +1,19 @@
+class_name TownData
+extends Resource
+## The hub: its buildings, and the heroes and maps its portal offers.
+
+@export var id: StringName
+@export var display_name: String
+@export var tagline: String
+## Everyone with a seat on the Council of Hose, in portal order.
+@export var roster: Array[CharacterData] = []
+@export var stages: Array[StageData] = []
+@export var buildings: Array[BuildingData] = []
+
+@export_group("Layout")
+@export var bounds: Rect2 = Rect2(-560, -360, 1120, 760)
+@export var spawn_point: Vector2 = Vector2(0, 50)
+@export var ground_texture: Texture2D
+@export var decor: Array[Texture2D] = []
+@export var decor_count: int = 60
+@export var music: AudioStream

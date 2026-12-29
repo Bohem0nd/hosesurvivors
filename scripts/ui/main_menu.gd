@@ -44,7 +44,7 @@ func _ready() -> void:
 	box.position = Vector2(245, 170)
 	box.add_theme_constant_override("separation", 6)
 	frame.add_child(box)
-	var start := MenuHelpers.button("START RUN", Router.goto_character_select)
+	var start := MenuHelpers.button("ENTER HOSETOWN", Router.goto_town)
 	box.add_child(start)
 	if OS.has_feature("web"):  # a browser tab can't be closed from the game, but it can go fullscreen
 		_fullscreen = MenuHelpers.button("", _toggle_fullscreen)
@@ -62,6 +62,7 @@ func _ready() -> void:
 	stats.add_child(v)
 	v.add_child(UiTheme.label("SERVICE RECORD", 8, UiTheme.BRASS, true))
 	v.add_child(UiTheme.label("HOSE COINS   %d" % SaveManager.get_coins(), 8, UiTheme.BRASS))
+	v.add_child(UiTheme.label("TOWN RESTORED   %d/%d" % [Town.restored_count(), Town.data.buildings.size()]))
 	v.add_child(UiTheme.label("RUNS   %d   WINS   %d" % [SaveManager.data["runs"], SaveManager.data["wins"]]))
 	v.add_child(UiTheme.label("ENEMIES HOSED   %d" % SaveManager.data["total_kills"]))
 	v.add_child(UiTheme.label("BEST TIME   %s" % RunState.format_time(SaveManager.data["best_time"])))

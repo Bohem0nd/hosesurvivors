@@ -10,6 +10,7 @@ func _ready() -> void:
 	_add("move_right", [KEY_D, KEY_RIGHT], JOY_AXIS_LEFT_X, 1.0, JOY_BUTTON_DPAD_RIGHT)
 	_add("move_up", [KEY_W, KEY_UP], JOY_AXIS_LEFT_Y, -1.0, JOY_BUTTON_DPAD_UP)
 	_add("move_down", [KEY_S, KEY_DOWN], JOY_AXIS_LEFT_Y, 1.0, JOY_BUTTON_DPAD_DOWN)
+	_add("interact", [KEY_E, KEY_ENTER, KEY_SPACE], -1, 0.0, JOY_BUTTON_A)
 	_add("pause", [KEY_ESCAPE, KEY_P], -1, 0.0, JOY_BUTTON_START)
 
 

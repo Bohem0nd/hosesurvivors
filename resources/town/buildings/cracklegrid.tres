@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/the_crackler.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/cracklegrid_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/cracklegrid.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 200
+texture = ExtResource("4")
+description = "Hosetown has power. It arrives with some force."
+
+[resource]
+script = ExtResource("0")
+id = &"cracklegrid"
+display_name = "CrackleGrid"
+kind = 0
+keeper = ExtResource("2")
+requires = Array[StringName]([&"house_the_crackler"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "The coils are cold. Somewhere inside, one fuse still hums."
+position = Vector2(260, -150)
+footprint = Vector2(112, 34)

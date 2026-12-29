@@ -7,6 +7,12 @@ extends Node
 ## Add --resolution=WxH (a Godot flag, before --) to check other screen shapes; --touch
 ## switches to the touch layout (pause button, bigger buttons, joystick hint).
 ##
+## For the hub (--scene=res://scenes/town.tscn): --coins=N, --restore=all or a list of
+## building ids, --town-at=x,y to place the hero, --open=portal, menu or a building id,
+## --first-visit to see the intro.
+##
+## --hero=<character id> picks the hero, in the hub and in a run.
+##
 ## In the game scene a bot plays and auto-picks upgrades.
 
 var scene_path := "res://scenes/ui/main_menu.tscn"
@@ -21,10 +27,16 @@ var started := false
 var game: Game
 var shot_index := 0
 var pause_at_end := false
+var town_at := Vector2.INF
+var town_open := ""
+var hub: TownHub
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	SaveManager.persist = false
+	SaveManager.load_game()
+	SaveManager.data["town_visited"] = true
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--scene="):
 			scene_path = arg.get_slice("=", 1)
@@ -46,8 +58,23 @@ func _ready() -> void:
 			Device._set_touch_mode(true)
 		elif arg == "--hold-levelup":
 			hold_levelup = true
-	SaveManager.persist = false
-	SaveManager.load_game()
+		elif arg.begins_with("--hero="):
+			SaveManager.data["last_character"] = arg.get_slice("=", 1)
+			Router.pending_character = load("res://resources/characters/%s.tres" % arg.get_slice("=", 1))
+		elif arg.begins_with("--coins="):
+			SaveManager.data["coins"] = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--restore="):
+			var ids := arg.get_slice("=", 1).split(",")
+			for building in Town.data.buildings:
+				if ids[0] == "all" or ids.has(String(building.id)):
+					SaveManager.data["buildings"][String(building.id)] = building.tiers.size()
+		elif arg.begins_with("--town-at="):
+			var xy := arg.get_slice("=", 1).split(",")
+			town_at = Vector2(float(xy[0]), float(xy[1]))
+		elif arg.begins_with("--open="):
+			town_open = arg.get_slice("=", 1)
+		elif arg == "--first-visit":
+			SaveManager.data["town_visited"] = false
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	(func() -> void: get_tree().current_scene = null).call_deferred()
 
@@ -66,6 +93,11 @@ func _process(delta: float) -> void:
 		game.ctx.player.input_override = _bot
 		if skip_to > 0.0:
 			RunState.time = skip_to
+	if hub == null and get_tree().current_scene is TownHub:
+		hub = get_tree().current_scene
+		if town_at != Vector2.INF:
+			hub.hero.position = town_at
+		_open_in_town()
 	if game != null and game.level_up_screen.visible and not (hold_levelup and shot_index == times.size() - 1):
 		var cards := game.level_up_screen._cards
 		if cards.get_child_count() > 0:
@@ -83,6 +115,20 @@ func _process(delta: float) -> void:
 		shot_index += 1
 		if shot_index >= times.size():
 			get_tree().quit()
+
+
+func _open_in_town() -> void:
+	match town_open:
+		"":
+			pass
+		"portal":
+			hub.portal.interact(hub)
+		"menu":
+			hub.open_menu()
+		_:
+			for building in hub.buildings:
+				if String(building.data.id) == town_open:
+					building.interact(hub)
 
 
 func _bot() -> Vector2:

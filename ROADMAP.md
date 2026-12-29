@@ -40,19 +40,26 @@ difficulty and GPU performance.
 - Hit-stop on big hits, status effects (soaked, stunned), crit numbers
 - Balance pass from playtests
 
+## Hosetown — the hub 🟡
+
+- ✅ Walkable hub, portal (hero + map select), 8 workplaces, 7 houses, restoration with Hose Coins
+- ✅ Council of Hose seats, residents who return and talk, first-visit intro
+- ⬜ A service for each workplace; optional run perks
+- ⬜ More restoration tiers per building, final art, town music
+
 ## Phase 3 — Hoseverse expansion ⬜
 
 - Ass Man, The Crackler, Quakewalker, The Memeweaver, The Shopkeeper (weapons + passives)
-- Unlock flow on the character select screen
+- ✅ Unlock flow (restore a hero's house in Hosetown)
 - Stages: The Council Chambers, Microsoft Teams Meeting Hell (then the rest)
 - Bosses: SNORRI.EXE, The Chairman
-- Stage select screen
+- ✅ Stage select (in the portal)
 
 ## Phase 4 — Meta progression 🟡
 
 - ✅ Persistent currency (Hose Coins) and lifetime stats saved
-- ⬜ Permanent upgrade shop
-- ⬜ Character unlock purchases / conditions
+- 🟡 Permanent upgrades (perk hook on building tiers exists; no perks yet)
+- ✅ Character unlocks through Hosetown
 - ⬜ Achievements
 - ⬜ Progression balancing
 

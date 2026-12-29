@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/the_crackler.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_crackler_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_crackler.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 150
+texture = ExtResource("4")
+description = "Every light is on. There are no switches."
+
+[resource]
+script = ExtResource("0")
+id = &"house_the_crackler"
+display_name = "The Crackler's House"
+kind = 1
+keeper = ExtResource("2")
+requires = Array[StringName]([&"church"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "The fuse box is a crater."
+position = Vector2(430, -190)
+footprint = Vector2(58, 24)

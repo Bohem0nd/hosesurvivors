@@ -19,4 +19,6 @@ signal crate_collected
 signal upgrade_applied(offer: UpgradeOffer)
 signal weapon_evolved(weapon: WeaponData)
 
+signal building_restored(building: BuildingData)
+
 signal announcement(title: String, subtitle: String, is_boss: bool)

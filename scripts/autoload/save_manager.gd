@@ -23,6 +23,10 @@ func _defaults() -> Dictionary:
 		"best_time": 0.0,
 		"best_level": 0,
 		"unlocked_characters": ["jon_hose"],
+		"buildings": {},  # building id -> tiers restored
+		"town_visited": false,
+		"last_character": "",
+		"last_stage": "",
 		"settings": {"master_volume": 0.8, "music_volume": 0.6, "screen_shake": 1.0},
 	}
 
@@ -62,6 +66,12 @@ func get_coins() -> int:
 
 func is_unlocked(character: CharacterData) -> bool:
 	return character.unlocked_by_default or (data["unlocked_characters"] as Array).has(String(character.id))
+
+
+func unlock(character: CharacterData) -> void:
+	var unlocked := data["unlocked_characters"] as Array
+	if not unlocked.has(String(character.id)):
+		unlocked.append(String(character.id))
 
 
 func get_setting(key: String, default: float = 1.0) -> float:

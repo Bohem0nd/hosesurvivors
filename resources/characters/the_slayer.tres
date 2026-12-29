@@ -19,3 +19,5 @@ passive_name = "Bank Shot"
 passive_description = "A rebound lets a ball hit the same target again."
 implemented = true
 unlocked_by_default = true
+town_role = "Smelter, The Black Ball Forge"
+town_lines = Array[String](["...", "One ball. Every wall. That's the whole job.", "The Black Ball goes in last. Always.", "Jon does the talking. I do the angles."])

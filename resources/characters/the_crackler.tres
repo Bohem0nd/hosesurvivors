@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/character_data.gd" id="0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/npcs/the_crackler.png" id="town"]
 
 [resource]
 script = ExtResource("0")
@@ -14,5 +15,6 @@ damage_multiplier = 1.1
 passive_name = "Overcharged"
 passive_description = "Successive electric hits increase chain potential."
 weapon_preview = "Arc Discharge - electricity that jumps between enemies."
-unlock_cost = 500
-unlock_hint = "Arrives in Phase 3: Hoseverse Expansion."
+town_role = "Chief Engineer, CrackleGrid"
+town_sprite = ExtResource("town")
+town_lines = Array[String](["Don't touch that. Or do. I'm not your supervisor.", "The grid's at four percent. Three of that is me.", "Water and electricity. Best friends I ever had."])

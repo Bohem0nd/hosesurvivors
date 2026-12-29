@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
+[ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/characters/the_memeweaver.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_memeweaver_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_memeweaver.png" id="4"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1")
+cost = 200
+texture = ExtResource("4")
+description = "The frames are filling up again."
+
+[resource]
+script = ExtResource("0")
+id = &"house_the_memeweaver"
+display_name = "The Memeweaver's House"
+kind = 1
+keeper = ExtResource("2")
+requires = Array[StringName]([&"church"])
+tiers = Array[ExtResource("1")]([SubResource("t1")])
+ruin_texture = ExtResource("3")
+ruin_description = "Scorched picture frames cover every wall. All of them are empty."
+position = Vector2(-430, -190)
+footprint = Vector2(58, 24)
