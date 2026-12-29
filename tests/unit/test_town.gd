@@ -62,7 +62,12 @@ func test_layout_is_walkable() -> void:
 			check(not solids[i].grow(TownHero.RADIUS * 2.0).intersects(solids[j]), "solids %d and %d leave room to pass" % [i, j])
 	check(not hub.hero._blocked(hub.hero.position), "hero does not spawn inside something")
 	await tree.process_frame
-	check_eq(hub.focus, hub.portal, "the portal is in reach on arrival")
+	check(hub.focus == null, "nothing is in reach on arrival, so mashing a button cannot start a run")
+	hub.use_focus()
+	check(hub.panel == null, "interacting on arrival does nothing")
+	hub.hero.position = hub.portal.position + Vector2(0, 20)
+	await tree.process_frame
+	check_eq(hub.focus, hub.portal, "a few steps up reaches the portal")
 	await _free_hub(hub)
 
 
