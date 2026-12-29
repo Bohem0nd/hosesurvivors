@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- Two tougher enemies: **Corrupted Meme** (fast and erratic, from 4:00) and **Outlook Demon**
+  (tanky packs that lunge, from 5:30), plus a "Meeting Request" encirclement at 7:00.
+- Reinforcement waves from 3:00 onwards, and extra Corporate Bureaucrats in the last 100 seconds.
+  The enemy cap is now 450 (was 350).
 - Pixel-art portrait for Jon Hose on the character select screen.
 - New Jon Hose sprite (48×48): 8-frame walk cycle, 4-frame idle, drawn holding his hose at
   17 aim angles. He turns towards the enemy he is hosing and steps backwards when retreating.

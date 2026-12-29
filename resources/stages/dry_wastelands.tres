@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="StageData" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="0"]
 [ext_resource type="Script" path="res://scripts/data/spawn_wave.gd" id="1"]
@@ -15,6 +15,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/monument.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/skull.png" id="13"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/wasteland_loop.wav" id="14"]
+[ext_resource type="Resource" path="res://resources/enemies/corrupted_meme.tres" id="15"]
+[ext_resource type="Resource" path="res://resources/enemies/outlook_demon.tres" id="16"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("1")
@@ -94,20 +96,92 @@ announcement = "LAST CALL"
 subtitle = "The Thirsty close in from every side."
 sfx = &"elite_intro"
 
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("1")
+enemy = ExtResource("15")
+start_time = 240.0
+end_time = 600.0
+interval_start = 5.0
+interval_end = 1.2
+count_start = 3
+count_end = 7
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("1")
+enemy = ExtResource("16")
+start_time = 330.0
+end_time = 600.0
+interval_start = 7.0
+interval_end = 1.6
+count_start = 2
+count_end = 6
+cluster = true
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("1")
+enemy = ExtResource("6")
+start_time = 500.0
+end_time = 600.0
+interval_start = 30.0
+interval_end = 15.0
+count_start = 1
+count_end = 1
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("2")
+time = 420.0
+enemy = ExtResource("16")
+count = 20
+pattern = 1
+announcement = "MEETING REQUEST"
+subtitle = "The Outlook Demons have found a slot that works for everyone."
+sfx = &"elite_intro"
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("1")
+enemy = ExtResource("3")
+start_time = 180.0
+end_time = 600.0
+interval_start = 2.0
+interval_end = 0.5
+count_start = 1
+count_end = 5
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("1")
+enemy = ExtResource("4")
+start_time = 240.0
+end_time = 600.0
+interval_start = 9.0
+interval_end = 4.0
+count_start = 5
+count_end = 12
+cluster = true
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("1")
+enemy = ExtResource("5")
+start_time = 240.0
+end_time = 600.0
+interval_start = 4.0
+interval_end = 0.9
+count_start = 1
+count_end = 4
+
 [resource]
 script = ExtResource("0")
 id = &"dry_wastelands"
 display_name = "The Dry Wastelands"
 description = "A devastated landscape where water has disappeared and the Dry Ones roam."
 duration = 600.0
-max_enemies = 350
+max_enemies = 450
 ground_texture = ExtResource("8")
 decor = Array[Texture2D]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 decor_weights = Array[float]([5.0, 2.0, 2.0, 0.6, 2.5])
 decor_per_chunk = 4
 music = ExtResource("14")
-waves = Array[ExtResource("1")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
-events = Array[ExtResource("2")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")])
+waves = Array[ExtResource("1")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("s12"), SubResource("s13"), SubResource("s14")])
+events = Array[ExtResource("2")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("s11")])
 final_boss = ExtResource("7")
 boss_announcement = "THE GREAT DRYING"
 boss_subtitle = "WARNING - Absolute dryness approaches."

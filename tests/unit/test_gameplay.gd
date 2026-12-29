@@ -111,6 +111,32 @@ func test_stage_data_is_sane() -> void:
 	check(has_elite, "has an elite event")
 
 
+## Spawns per second summed over every wave active at time `t`, optionally weighted by enemy health.
+func _pressure(stage: StageData, t: float, by_health: bool) -> float:
+	var total := 0.0
+	for wave in stage.waves:
+		if t < wave.start_time or t > wave.end_time:
+			continue
+		var f := inverse_lerp(wave.start_time, wave.end_time, t)
+		var rate := lerpf(wave.count_start, wave.count_end, f) / lerpf(wave.interval_start, wave.interval_end, f)
+		total += rate * (wave.enemy.max_health if by_health else 1.0)
+	return total
+
+
+func test_waves_escalate() -> void:
+	var stage: StageData = load("res://resources/stages/dry_wastelands.tres")
+	for minute in range(1, 11):
+		var now := minute * 60.0
+		var before := now - 60.0
+		check(_pressure(stage, now, false) > _pressure(stage, before, false), "more enemies at %d:00" % minute)
+		check(_pressure(stage, now, true) / _pressure(stage, now, false)
+				>= _pressure(stage, before, true) / _pressure(stage, before, false) * 0.8,
+				"enemies do not get easier at %d:00" % minute)
+	var early := _pressure(stage, 60.0, true) / _pressure(stage, 60.0, false)
+	var late := _pressure(stage, 600.0, true) / _pressure(stage, 600.0, false)
+	check(late > early * 2.0, "the average late enemy is much tougher")
+
+
 func test_jon_holds_and_aims_the_hose() -> void:
 	var game := make_game()
 	var player := game.ctx.player

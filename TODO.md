@@ -28,7 +28,7 @@
 - [ ] Listen to the placeholder audio mix (never played through real speakers)
 - [ ] Gamepad test on real hardware
 - [ ] Play on a real phone and tablet (tested only in an emulated Pixel 7 in headless Chromium)
-- [ ] Frame-time profile with a GPU at 300+ enemies
+- [ ] Frame-time profile with a GPU at 450 enemies
 - [ ] Install export templates and produce a Windows build
 
 ## Known issues
@@ -43,7 +43,8 @@
 
 - [ ] Generic `ProjectileWeapon`, `AuraWeapon`, `OrbitWeapon` behaviors
 - [ ] Outlook Overload, Teams Notification, Kristall Overdose
-- [ ] Meeting Invites, Outlook Demons, Corrupted Memes
+- [x] Outlook Demons, Corrupted Memes
+- [ ] Meeting Invites
 - [ ] Rarity tiers, reroll/banish
 - [ ] Options menu
 - [ ] Hit-stop and status effects
