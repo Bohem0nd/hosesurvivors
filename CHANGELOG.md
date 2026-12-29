@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Pixel-art portrait for Jon Hose on the character select screen.
 - New Jon Hose sprite (48×48): 8-frame walk cycle, 4-frame idle, drawn holding his hose at
   17 aim angles. He turns towards the enemy he is hosing and steps backwards when retreating.
 - The hose now runs to a water tank on Jon's back instead of trailing along the ground.

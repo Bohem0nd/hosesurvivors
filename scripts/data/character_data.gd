@@ -8,6 +8,9 @@ extends Resource
 @export var title: String
 @export_multiline var description: String
 @export var sprite_sheet: Texture2D
+## Optional picture for the character select card; without one the card shows
+## the first idle frame.
+@export var select_portrait: Texture2D
 @export var frame_count: int = 6
 @export var idle_frames: Vector2i = Vector2i(0, 1)   # first, last
 @export var walk_frames: Vector2i = Vector2i(2, 5)
