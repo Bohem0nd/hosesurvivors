@@ -179,3 +179,29 @@ func test_hose_jet_reaches_a_lone_target_from_every_angle() -> void:
 					"jet misses at %d px, %d degrees" % [dist, 15 * i])
 			ctx.enemies.clear_normals()
 	await free_game(game)
+
+
+func test_slayer_bank_and_evolution() -> void:
+	var game := make_game()
+	var ctx := game.ctx
+	var hero: CharacterData = load("res://resources/characters/the_slayer.tres")
+	var cue := ctx.player.weapons.add_weapon(hero.starting_weapon)
+	ctx.enemies.spawn(load(DRY_ONE), Vector2(120, 0))
+	await tree.process_frame
+	await tree.process_frame
+	check(not ctx.projectiles.active.is_empty(), "cue auto-fires")
+	if not ctx.projectiles.active.is_empty():
+		var ball := ctx.projectiles.active[0]
+		ball.hit_uids.append(123)
+		ball.position = ctx.camera.position + Device.view_size() * 0.5
+		ball.velocity = Vector2(100, 100)
+		ctx.projectiles._process(0.01)
+		check(ball.velocity.x < 0 and ball.velocity.y < 0, "corner rebounds both axes")
+		check(ball.hit_uids.is_empty(), "bank resets prior targets")
+	for i in 7:
+		var duration := cue.get_duration()
+		cue.level_up()
+		check(cue.get_duration() > duration, "longer travel at each level")
+	var evolved := ctx.player.weapons.evolve(cue.data.id)
+	check(evolved.data.projectile.flaming and evolved.data.projectile.ricochet, "flaming banks")
+	await free_game(game)
