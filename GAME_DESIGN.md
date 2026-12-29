@@ -40,7 +40,8 @@ kill the boss to win. Dying or winning banks **Hose Coins** for meta progression
 ## 4. Characters
 
 Every character is a `CharacterData` resource: stats, sprite, starting weapon,
-passive script and unlock rule. Jon Hose and The Slayer are playable from the start; the others
+passive script and unlock rule. Only Jon Hose is playable for now. The Slayer's kit is
+built but switched off (`implemented = false` in `the_slayer.tres`). The others
 appear in the portal as locked silhouettes and live in Hosetown once their house is restored (§10).
 
 | Hero | Title | HP | Speed | Starting weapon | Passive | Identity |

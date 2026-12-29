@@ -176,8 +176,8 @@ func _hero_card(c: CharacterData) -> Button:
 	art.texture = SILHOUETTE
 	if playable:
 		art.texture = c.select_portrait if c.select_portrait != null else c.portrait()
-	elif Town.is_seated(c) and c.town_sprite != null:
-		art.texture = c.town_sprite  # back in town, though not ready to fight yet
+	elif Town.is_seated(c):
+		art.texture = c.town_sprite if c.town_sprite != null else c.portrait()  # back in town, though not ready to fight yet
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE

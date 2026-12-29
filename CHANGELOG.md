@@ -9,7 +9,7 @@
 - A portal in the middle of town picks the hero and the map, replacing the character select
   screen; it remembers your last choice. Runs now return to Hosetown.
 - Placeholder town art (`tools/gen_town.py`), and hub tests.
-- **The Slayer**, the second playable hero: Break Shot ricocheting 8-balls, evolving into
+- **The Slayer** (kit built, not selectable yet): Break Shot ricocheting 8-balls, evolving into
   Inferno. In Hosetown he runs The Black Ball Forge.
 - Two tougher enemies: **Corrupted Meme** (fast and erratic, from 4:00) and **Outlook Demon**
   (tanky packs that lunge, from 5:30), plus a "Meeting Request" encirclement at 7:00.
