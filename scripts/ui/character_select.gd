@@ -90,13 +90,19 @@ func _make_card(character: CharacterData) -> Button:
 			Router.start_run(character))
 
 	var sprite := TextureRect.new()
-	if playable and character.sprite_sheet != null:
+	var art_size := Vector2(96, 96)
+	var art_top := 0.0
+	if playable and character.select_portrait != null:
+		sprite.texture = character.select_portrait
+		art_size = character.select_portrait.get_size()
+		art_top = 3.0
+	elif playable and character.sprite_sheet != null:
 		sprite.texture = character.portrait()
 	else:
 		sprite.texture = SILHOUETTE
 	sprite.stretch_mode = TextureRect.STRETCH_SCALE
-	sprite.size = Vector2(96, 96)
-	sprite.position = Vector2(CARD.x * 0.5 - 48, 0)
+	sprite.size = art_size
+	sprite.position = Vector2((CARD.x - art_size.x) * 0.5, art_top)
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(sprite)
 
