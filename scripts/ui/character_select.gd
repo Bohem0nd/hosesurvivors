@@ -4,6 +4,7 @@ extends Control
 
 const ROSTER: Array[String] = [
 	"res://resources/characters/jon_hose.tres",
+	"res://resources/characters/the_slayer.tres",
 	"res://resources/characters/ass_man.tres",
 	"res://resources/characters/the_crackler.tres",
 	"res://resources/characters/quakewalker.tres",
@@ -11,7 +12,7 @@ const ROSTER: Array[String] = [
 	"res://resources/characters/the_shopkeeper.tres",
 ]
 const SILHOUETTE := preload("res://assets/sprites/characters/locked_silhouette.png")
-const CARD := Vector2(92, 104)
+const CARD := Vector2(92, 90)
 
 var _detail_name: Label
 var _detail_title: Label
@@ -100,6 +101,8 @@ func _make_card(character: CharacterData) -> Button:
 		sprite.texture = character.portrait()
 	else:
 		sprite.texture = SILHOUETTE
+	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_size *= minf(1.0, 70.0 / art_size.y)
 	sprite.stretch_mode = TextureRect.STRETCH_SCALE
 	sprite.size = art_size
 	sprite.position = Vector2((CARD.x - art_size.x) * 0.5, art_top)
@@ -108,7 +111,7 @@ func _make_card(character: CharacterData) -> Button:
 
 	var name_label := UiTheme.label(character.display_name.to_upper() if playable else "LOCKED", 8,
 			UiTheme.TEXT if playable else UiTheme.TEXT_DIM)
-	name_label.position = Vector2(0, 86)
+	name_label.position = Vector2(0, 74)
 	name_label.size = Vector2(CARD.x, 10)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(name_label)

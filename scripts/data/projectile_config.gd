@@ -12,3 +12,5 @@ extends Resource
 @export var hit_particles: int = 3
 @export var hit_sfx: StringName
 @export var leaves_puddle: bool = false
+@export var ricochet: bool = false
+@export var flaming: bool = false
