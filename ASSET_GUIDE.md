@@ -65,6 +65,8 @@ Icons for weapons/upgrades: `assets/sprites/ui/icons/<id>.png`, **16×16**, with
 | `dry_one.png` | 16×16 | 2 | Cracked, sand-coloured husk with ember eyes |
 | `unregistered_hours.png` | 16×16 | 2 | Furious floating timesheet, red "overdue" marks |
 | `thirsty.png` | 16×16 | 2 | Gaunt purple figure, gaping mouth, lolling tongue |
+| `corrupted_meme.png` | 16×16 | 2 | Glitching green troll grin, magenta tear lines |
+| `outlook_demon.png` | 20×21 | 2 | Blue-and-white envelope with red horns, burning eyes and fangs |
 | `bureaucrat.png` | 20×25 | 2 | Grey suit, red tie, glasses, briefcase |
 | `great_drying.png` | 64×64 | 2 | Colossal cracked sun-baked face, horns of dust, glowing eyes |
 

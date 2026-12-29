@@ -114,9 +114,11 @@ Stat formula: `(base + flat) × (1 + Σpercent) × Πmult`.
 | Dry One | Normal | Chase | The baseline husk | **Implemented** |
 | Unregistered Hours | Normal | Weaving chase, arrives in clusters | Fast, fragile timesheets | **Implemented** |
 | The Thirsty | Normal | Chase, sprints when close | Punishes standing still | **Implemented** |
+| Corrupted Meme | Normal | Fast, erratic weave | Glitching green face; hard to line up | **Implemented** |
+| Outlook Demon | Normal | Tough, arrives in packs, lunges when close | Shrugs off most knockback | **Implemented** |
 | Corporate Bureaucrat | Elite | Chase + regenerating shield | Drops a Supply Crate (free upgrade) | **Implemented** |
 | The Great Drying | Boss | Drought zones, dust nova, summons; enrages at 50% | Final boss of the Wastelands | **Implemented** |
-| Meeting Invites, Outlook Demons, Corrupted Memes | Normal | Swarm / pack / erratic | | Phase 2 |
+| Meeting Invites | Normal | Swarm | | Phase 2 |
 | SNORRI.EXE, The Chairman | Boss | Digital barrages / paperwork summons | | Phase 3 |
 
 Boss attacks are always telegraphed: ground circles fill before detonating, and the
@@ -132,14 +134,18 @@ monuments on an endless scrolling plain.
 | 0:00 | Dry Ones trickle in, ramping all run |
 | 1:00 | Unregistered Hours clusters begin |
 | 2:30 | The Thirsty join |
-| 3:00 | Elite: Corporate Bureaucrat |
+| 3:00 | Elite: Corporate Bureaucrat; Dry One reinforcements begin |
+| 4:00 | Corrupted Memes join; Hours and Thirsty reinforcements begin |
 | 5:00 | **Timesheet Audit** — encirclement by Unregistered Hours |
+| 5:30 | Outlook Demon packs begin |
 | 6:00 | Elite |
+| 7:00 | **Meeting Request** — encirclement by Outlook Demons |
 | 8:00 | **Middle Management** — two elites |
+| 8:20 | Extra Bureaucrats walk in until the boss arrives |
 | 9:00 | **Last Call** — encirclement by The Thirsty |
 | 10:00 | Boss: **The Great Drying**. Kill it to win. |
 
-Enemy health grows +32%/min and damage +8%/min. Population cap: 350.
+Enemy health grows +32%/min and damage +8%/min. Population cap: 450.
 
 Future stages: The Council Chambers, Microsoft Teams Meeting Hell, The Church of
 the Holy Hose, Hólmsheiði Prison, Stockholm+ Hotel, The HoseZone Layer, The Final Drying.

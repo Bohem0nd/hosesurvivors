@@ -179,6 +179,59 @@ def gen_enemies():
         "u": (42, 48, 70), "B": (120, 80, 44), "b": (220, 190, 90), "K": (20, 18, 22)})
     save(sheet([bureaucrat, bob(bureaucrat, 2)]), "enemies/bureaucrat.png")
 
+    meme = from_ascii([
+        "..OOOOOOOOOOOO..",
+        ".OCCCCCCCCCCCCO.",
+        ".OCCKKKCCKKKCCO.",
+        ".OCKWWKCCKWWKCO.",
+        "OMMMKRKMMKRKMMMO",
+        ".OCCKKKCCKKKCCO.",
+        ".OCCCCCCCCCCCCO.",
+        ".OCKKKKKKKKKKCO.",
+        "..OOKWKWKWKWKOOO",
+        "..OCKKWKWKWKKCCO",
+        "OOOCCKKKKKKKCOO.",
+        "OMMMMCCCCCCMMMO.",
+        ".OOCCCCCCCCCCO..",
+        "..OcccccccccccO.",
+        "...OOcOOOOcOOO..",
+        ".....O....O.....",
+    ], {"O": (24, 14, 34), "C": (92, 214, 112), "c": (48, 142, 82), "K": (20, 26, 24),
+        "W": (244, 250, 240), "R": (255, 40, 90), "M": (240, 70, 210)})
+    # Glitch frame: a few scanlines slip sideways.
+    glitch = meme.copy()
+    for y, shift in ((3, 1), (4, 1), (8, -1), (9, -1), (12, 1)):
+        row = meme.crop((0, y, 16, y + 1))
+        glitch.paste(T, (0, y, 16, y + 1))
+        glitch.paste(row, (shift, y))
+    save(sheet([meme, glitch]), "enemies/corrupted_meme.png")
+
+    demon = from_ascii([
+        ".OO..............OO.",
+        ".OHO............OHO.",
+        ".OHHO..........OHHO.",
+        "..OHHOOOOOOOOOOHHO..",
+        "..OOBBBBBBBBBBBBOO..",
+        ".OWOBBBBBBBBBBBBOWO.",
+        ".OWWOBBBBBBBBBBOWWO.",
+        ".OWWWOBBBBBBBBOWWWO.",
+        ".OWOOOOBBBBBBOOOOWO.",
+        ".OWOYYYOBBBBOYYYOWO.",
+        ".OWOYRYYOBBOYYRYOWO.",
+        ".OWWOOOOWOOWOOOOWWO.",
+        ".OWWWWWWWWWWWWWWWwO.",
+        ".OWWOOOOOOOOOOOOWwO.",
+        ".OWWOTOTORROTOTOWwO.",
+        ".OWWWOOOORROOOOWWwO.",
+        ".OwwwwwwwRRwwwwwwwO.",
+        "..OOOOOOOOOOOOOOOO..",
+        "....OHHO....OHHO....",
+        "...OHHHO....OHHHO...",
+        "...OOOOO....OOOOO...",
+    ], {"O": (18, 12, 28), "H": (206, 44, 44), "B": (30, 104, 204), "W": (214, 230, 250),
+        "w": (150, 176, 216), "Y": (255, 214, 70), "R": (232, 40, 40), "T": (255, 255, 255)})
+    save(sheet([demon, bob(demon)]), "enemies/outlook_demon.png")
+
     # Boss: The Great Drying -- procedural cracked sun-baked colossus, 64x64, 2 frames.
     def boss(frame):
         rnd = random.Random(7)
