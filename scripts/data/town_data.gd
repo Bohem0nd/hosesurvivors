@@ -12,7 +12,8 @@ extends Resource
 
 @export_group("Layout")
 @export var bounds: Rect2 = Rect2(-560, -360, 1120, 760)
-@export var spawn_point: Vector2 = Vector2(0, 50)
+## Out of reach of the portal, so mashing a button on arrival cannot start a run.
+@export var spawn_point: Vector2 = Vector2(0, 66)
 @export var ground_texture: Texture2D
 @export var decor: Array[Texture2D] = []
 @export var decor_count: int = 60
