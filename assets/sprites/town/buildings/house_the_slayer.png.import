@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sjmcthpdur6e"
-path="res://.godot/imported/house_the_seventh_ruin.png-ce2a6a9b3f44c3ba49abd8b711446c90.ctex"
+uid="uid://ditrdkegdlma6"
+path="res://.godot/imported/house_the_slayer.png-6838666a8ae79c918d4ecb02592792ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/town/buildings/house_the_seventh_ruin.png"
-dest_files=["res://.godot/imported/house_the_seventh_ruin.png-ce2a6a9b3f44c3ba49abd8b711446c90.ctex"]
+source_file="res://assets/sprites/town/buildings/house_the_slayer.png"
+dest_files=["res://.godot/imported/house_the_slayer.png-6838666a8ae79c918d4ecb02592792ae.ctex"]
 
 [params]
 

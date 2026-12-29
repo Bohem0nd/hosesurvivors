@@ -17,4 +17,4 @@ passive_description = "Better shop prices and additional upgrade opportunities."
 weapon_preview = "Discount Arsenal - throws random merchandise."
 town_role = "Proprietor, Beggo's Tax & Trade"
 town_sprite = ExtResource("town")
-town_lines = Array[String](["Welcome! Everything is for sale. The tax is not optional.", "No refunds. The ruins were sold as seen.", "Rebuilding is an investment. I am also an investment."])
+town_lines = Array[String](["The sign says Beggo's. You can call me The Shopkeeper.", "Welcome! Everything is for sale. The tax is not optional.", "No refunds. The ruins were sold as seen.", "Rebuilding is an investment. I am also an investment."])

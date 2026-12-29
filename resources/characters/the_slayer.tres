@@ -5,12 +5,12 @@
 
 [resource]
 script = ExtResource("0")
-id = &"the_seventh"
-display_name = "The Seventh"
-title = "Seat Reserved"
-description = "The Council of Hose has seven seats. Nobody will say who the last one belongs to."
+id = &"the_slayer"
+display_name = "The Slayer"
+title = "Details to follow"
+description = "Holder of the seventh seat on the Council of Hose."
 passive_name = "To be announced"
 weapon_preview = "To be announced"
 town_role = "Smelter, The Black Ball Forge"
 town_sprite = ExtResource("town")
-town_lines = Array[String](["...", "The seventh seat was never empty. Only quiet.", "The Black Ball is warm again. Do not ask what it is for."])
+town_lines = Array[String](["...", "I kept the seventh seat warm. The furnace helped.", "The Black Ball is warm again. Do not ask what it is for."])

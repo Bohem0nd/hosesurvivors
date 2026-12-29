@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
 [ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/characters/the_seventh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/characters/the_slayer.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/black_ball_forge_ruin.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/black_ball_forge.png" id="4"]
 
@@ -18,7 +18,7 @@ id = &"black_ball_forge"
 display_name = "The Black Ball Forge"
 kind = 0
 keeper = ExtResource("2")
-requires = Array[StringName]([&"house_the_seventh"])
+requires = Array[StringName]([&"house_the_slayer"])
 tiers = Array[ExtResource("1")]([SubResource("t1")])
 ruin_texture = ExtResource("3")
 ruin_description = "The furnace is dead. The Black Ball rolled away and nobody has gone to look."

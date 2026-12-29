@@ -594,7 +594,7 @@ HOUSES = {
     "quakewalker": ((112, 76, 52), (158, 146, 132), em_boot),
     "the_memeweaver": ((94, 58, 136), (176, 164, 188), em_smile),
     "the_shopkeeper": ((150, 48, 46), (218, 196, 160), em_coin),
-    "the_seventh": ((40, 38, 46), (126, 122, 130), em_ball),
+    "the_slayer": ((40, 38, 46), (126, 122, 130), em_ball),
 }
 
 

@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/data/building_data.gd" id="0"]
 [ext_resource type="Script" path="res://scripts/data/building_tier.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/characters/the_seventh.tres" id="2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_seventh_ruin.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_seventh.png" id="4"]
+[ext_resource type="Resource" path="res://resources/characters/the_slayer.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_slayer_ruin.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/buildings/house_the_slayer.png" id="4"]
 
 [sub_resource type="Resource" id="t1"]
 script = ExtResource("1")
@@ -14,13 +14,13 @@ description = "Someone moved in overnight. The curtains stay closed."
 
 [resource]
 script = ExtResource("0")
-id = &"house_the_seventh"
-display_name = "The Seventh House"
+id = &"house_the_slayer"
+display_name = "The Slayer's House"
 kind = 1
 keeper = ExtResource("2")
 requires = Array[StringName]([&"church"])
 tiers = Array[ExtResource("1")]([SubResource("t1")])
 ruin_texture = ExtResource("3")
-ruin_description = "The name on the door has been scratched out from the inside."
+ruin_description = "The door is split clean in two. The rest followed."
 position = Vector2(-430, 260)
 footprint = Vector2(58, 24)

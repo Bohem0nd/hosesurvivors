@@ -50,8 +50,11 @@ appear in the portal as locked silhouettes and live in Hosetown once their house
 | The Crackler | The Electric Menace | 85 | 98 | Arc Discharge | Overcharged — successive hits extend chains | Chain lightning |
 | Quakewalker | The Seismic Stride | 120 | 80 | Seismic Step | Heavy Footed — movement builds seismic energy | Movement-driven AoE |
 | The Memeweaver | The Digital Sorcerer | 80 | 92 | Meme Barrage | Viral Spread — attacks may duplicate | Projectile multiplication |
-| The Seventh | *Placeholder* | – | – | – | – | Seat reserved; identity to be decided |
+| The Slayer | TBD | – | – | – | – | Kit and look being added separately; the hub already has his seat, house and forge |
 | The Shopkeeper | The Supplier | 100 | 88 | Discount Arsenal | Employee Discount — better prices, extra upgrade chances | Economy, randomness |
+
+**Names:** The Shopkeeper is Beggo, owner of Beggo's Tax & Trade, but the game always calls
+him The Shopkeeper.
 
 **Canon appearances** (do not deviate): see `ASSET_GUIDE.md` §Characters. Where canon
 gives no visual description (Memeweaver, Shopkeeper) the game shows a silhouette
@@ -187,7 +190,7 @@ runs pay for restorations; a winning run earns roughly 500. Progress is kept in
 | Groundbreakers Inc. | Quakewalker | 250 | their house |
 | The Meme Foundry | The Memeweaver | 250 | their house |
 | Beggo's Tax & Trade | The Shopkeeper | 300 | their house |
-| The Black Ball Forge | The Seventh (placeholder) | 400 | their house |
+| The Black Ball Forge | The Slayer | 400 | their house |
 
 Restoring the town does **not** change combat yet. Each restoration tier can carry stat
 perks, and each building can have its own services panel; both are empty for now except
@@ -205,6 +208,5 @@ get letterbox bars and a warning banner. Audio is all hook-driven
 - Elite/boss roster per stage and whether stages have unique modifiers.
 - Evolution requirements for the non-Hose weapons.
 - Whether The Shopkeeper introduces a mid-run shop or works through crates only.
-- Who is the seventh hero? They hold a Council seat, a house and The Black Ball Forge.
 - What each restored workplace offers (shop, training, crafting, …) and whether any of it affects runs.
 - Final look of The Memeweaver and The Shopkeeper (needs canon reference).

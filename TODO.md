@@ -41,7 +41,7 @@
 
 ## Hosetown (first draft done)
 
-- [ ] Decide who the seventh hero is (`resources/characters/the_seventh.tres` is a placeholder)
+- [ ] Fill in The Slayer (`resources/characters/the_slayer.tres` has only his town role; keep the `town_*` fields)
 - [ ] Design a service for each workplace
 - [ ] Playtest restoration costs
 - [ ] Town music (reuses the wasteland loop)
