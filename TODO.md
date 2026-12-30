@@ -37,7 +37,7 @@
 - [ ] Late game is much easier than the first three minutes once the hose evolves
 - [ ] Stage props have no collision and can hide small pickups
 - [ ] Boss can be obscured by a dense horde
-- [ ] No options menu yet: volume and screen shake are only editable in `user://save.json`
+- [ ] Add controls for master volume, music and screen shake. SFX volume is on the title and pause screens.
 
 ## Hosetown (first draft done)
 

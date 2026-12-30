@@ -103,7 +103,7 @@ func _hit_enemies(p: Projectile) -> bool:
 		var dir := p.velocity.normalized()
 		var hit_pos := enemy.position - dir * enemy.radius * 0.6
 		ctx.particles.burst(hit_pos, p.config.hit_particles, p.config.hit_color, 25.0, 90.0, 0.3, 1.0, -dir, PI * 1.2)
-		AudioManager.play(p.config.hit_sfx, -10.0, 0.25)
+		AudioManager.play(p.config.hit_sfx, -10.0, 0.12)
 		ctx.enemies.damage(enemy, p.damage, dir * p.knockback)
 		p.pierce_left -= 1
 		if p.pierce_left < 0:

@@ -1,6 +1,36 @@
 extends TestSuite
 
 
+func test_sfx_controls_are_independent_of_music() -> void:
+	var bus := AudioServer.get_bus_index(&"SFX")
+	check(bus > 0, "effects have a separate bus")
+	for voice in AudioManager._voices:
+		check_eq(voice.bus, &"SFX", "effect routing")
+	check(AudioManager._music.bus != &"SFX", "music bypasses the effects bus")
+	var music_db := AudioManager._music.volume_db
+	var master_db := AudioServer.get_bus_volume_db(0)
+	var controls := MenuHelpers.sfx_controls()
+	host.add_child(controls)
+	var minus := controls.get_child(0) as Button
+	var plus := controls.get_child(2) as Button
+	check_near(AudioServer.get_bus_volume_linear(bus), 0.5, "quieter default")
+	for i in 6:
+		minus.pressed.emit()
+	check_eq(SaveManager.get_setting("sfx_volume"), 0.0, "volume bottoms out at zero")
+	check(AudioServer.is_bus_mute(bus), "zero mutes effects")
+	plus.pressed.emit()
+	check(not AudioServer.is_bus_mute(bus), "raising volume unmutes effects")
+	check_near(AudioServer.get_bus_volume_linear(bus), 0.1, "live volume")
+	for i in 10:
+		plus.pressed.emit()
+	check_near(AudioServer.get_bus_volume_linear(bus), 1.0, "maximum volume")
+	check_near(AudioManager._music.volume_db, music_db, "music level unchanged")
+	check_near(AudioServer.get_bus_volume_db(0), master_db, "master level unchanged")
+	controls.free()
+	SaveManager.load_game()
+	AudioManager.apply_volume()
+
+
 func _enemies(n: int, spread: float, rng: RandomNumberGenerator) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for i in n:

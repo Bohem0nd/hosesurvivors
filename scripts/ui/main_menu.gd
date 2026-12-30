@@ -46,6 +46,7 @@ func _ready() -> void:
 	frame.add_child(box)
 	var start := MenuHelpers.button("ENTER HOSETOWN", Router.goto_town)
 	box.add_child(start)
+	box.add_child(MenuHelpers.sfx_controls())
 	if OS.has_feature("web"):  # a browser tab can't be closed from the game, but it can go fullscreen
 		_fullscreen = MenuHelpers.button("", _toggle_fullscreen)
 		box.add_child(_fullscreen)

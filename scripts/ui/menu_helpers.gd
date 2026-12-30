@@ -17,6 +17,26 @@ static func button(text: String, on_pressed: Callable, min_width: float = 150.0)
 	return b
 
 
+static func sfx_controls() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var label := UiTheme.label("", 8, UiTheme.WATER_LIGHT, true)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var adjust := func(step: int) -> void:
+		var percent := clampi(roundi(SaveManager.get_setting("sfx_volume", 0.5) * 100) + step, 0, 100)
+		label.text = "SFX %d%%" % percent if percent > 0 else "SFX OFF"
+		if step != 0:
+			SaveManager.data["settings"]["sfx_volume"] = percent / 100.0
+			AudioManager.apply_volume()
+			SaveManager.save_game()
+	row.add_child(button("-", adjust.bind(-10), 32))
+	row.add_child(label)
+	row.add_child(button("+", adjust.bind(10), 32))
+	adjust.call(0)
+	return row
+
+
 static func dim(alpha: float = 0.75) -> ColorRect:
 	var rect := ColorRect.new()
 	rect.color = Color(0.02, 0.02, 0.06, alpha)

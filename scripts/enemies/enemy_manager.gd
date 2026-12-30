@@ -97,7 +97,7 @@ func _kill(enemy: Enemy) -> void:
 	ctx.rings.ring(pos, enemy.radius * 0.5, enemy.radius * (3.0 if big else 1.8), 0.25, Color(1, 1, 1, 0.8))
 	if big:
 		ctx.camera.shake(6.0 if data.tier == EnemyData.Tier.BOSS else 3.5)
-	AudioManager.play(&"enemy_death", -6.0, 0.2)
+	AudioManager.play(&"enemy_death", -6.0, 0.1)
 	ctx.pickups.drop_rewards(data, pos)
 	RunState.register_kill()
 	_release(enemy)
