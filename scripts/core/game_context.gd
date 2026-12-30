@@ -12,4 +12,6 @@ var rings: RingField
 var numbers: DamageNumbers
 var camera: GameCamera
 var hazards: Node2D
+## Beggo's truck; null on maps without one.
+var wreck: TruckWreck
 var stage: StageData

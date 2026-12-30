@@ -6,6 +6,9 @@ extends Node2D
 const CHUNK := 256
 const VIEW_CHUNKS := Vector2i(2, 2)  # chunks kept around the camera on each side
 
+## Spots kept free of props: centre -> radius. Add to it before setup().
+var clearings: Dictionary[Vector2, float] = {Vector2.ZERO: 70.0}
+
 var _stage: StageData
 var _camera: Node2D
 var _tile: Sprite2D
@@ -60,8 +63,8 @@ func _rebuild_decor() -> void:
 				var pos := Vector2(cx, cy) * CHUNK + Vector2(rng.randf(), rng.randf()) * CHUNK
 				var tex := _pick_decor(rng.randf())
 				var flip := rng.randf() < 0.5
-				if pos.length() < 70.0:
-					continue  # keep the starting area clear
+				if _is_cleared(pos):
+					continue
 				var sprite := _get_sprite(used)
 				used += 1
 				sprite.texture = tex
@@ -71,6 +74,13 @@ func _rebuild_decor() -> void:
 				sprite.visible = true
 	for i in range(used, _decor_pool.size()):
 		_decor_pool[i].visible = false
+
+
+func _is_cleared(pos: Vector2) -> bool:
+	for spot in clearings:
+		if pos.distance_to(spot) < clearings[spot]:
+			return true
+	return false
 
 
 func _pick_decor(roll: float) -> Texture2D:

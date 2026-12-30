@@ -1,6 +1,6 @@
 class_name HoseWeapon
 extends Weapon
-## A hose: sweeps toward the nearest enemy and sprays bursts of piercing
+## A hose: sweeps toward the nearest enemy (or debris) and sprays bursts of piercing
 ## droplets. Used by The Holy Hose and (with different data) The Hose of Judgment.
 ##
 ## data.params:
@@ -21,7 +21,7 @@ var _burst_left: float = 0.0
 var _cooldown_left: float = 0.4
 var _emit_accum: float = 0.0
 var _retarget_t: float = 0.0
-var _target: Enemy
+var _target: Node2D
 var _spray_t: float = 0.0
 
 var _nozzle: Sprite2D
@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	var origin := player.position
 	var desired := player.facing.angle()
 	if _target != null:
-		desired = (_target.position - origin).angle()
+		desired = (aim_point(_target) - origin).angle()
 	_aim = rotate_toward(_aim, desired, float(data.params.get("turn_rate", 9.0)) * delta)
 	if player.holds_hose():
 		player.aim_hose(_aim)
@@ -67,10 +67,10 @@ func _process(delta: float) -> void:
 
 func _update_target(delta: float) -> void:
 	_retarget_t -= delta
-	if _retarget_t > 0.0 and _target != null and _target.alive:
+	if _retarget_t > 0.0 and is_standing(_target):
 		return
 	_retarget_t = RETARGET_TIME
-	_target = ctx.enemies.nearest(player.position, get_range() * 1.05)
+	_target = nearest_target(get_range() * 1.05)
 
 
 func _spray(delta: float, origin: Vector2) -> void:
@@ -97,8 +97,8 @@ func _emit(origin: Vector2, aim: float) -> void:
 	var muzzle := origin + Vector2(0.0, 2.0) + Vector2.from_angle(aim) * CLOSE_MUZZLE
 	if player.holds_hose():
 		var reach := get_range()
-		if _target != null and _target.alive:
-			reach = origin.distance_to(_target.position)
+		if is_standing(_target):
+			reach = origin.distance_to(aim_point(_target))
 		if reach > CLOSE_RANGE:
 			# The nozzle sits beside his body, so angle the jet to meet the aim line.
 			muzzle = player.muzzle_position()

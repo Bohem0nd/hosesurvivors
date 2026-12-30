@@ -19,8 +19,9 @@ var _pending_level_ups: int = 0
 var _pending_crates: int = 0
 var _choosing: bool = false
 var _ending: bool = false
-## Quest whose item lies on this map; null if there is none to find.
+## Quest whose item is still to be found on this map, or null.
 var _quest: QuestData
+var _sign_panel: SignPanel
 
 
 func _ready() -> void:
@@ -40,11 +41,8 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died, CONNECT_DEFERRED)
 	Events.boss_defeated.connect(_on_boss_defeated, CONNECT_DEFERRED)
 	Events.weapon_evolved.connect(_on_weapon_evolved)
-	_quest = Quests.on_stage(stage)
 	if _quest != null:
-		ctx.pickups.quest_texture = _quest.item_texture
-		Events.enemy_killed.connect(_drop_quest_item)
-		Events.quest_item_collected.connect(_on_quest_item_collected)
+		_start_quest()
 
 	RunState.start(character, stage)
 	AudioManager.play_music(stage.music)
@@ -101,6 +99,13 @@ func _build_world(character: CharacterData, stage: StageData) -> void:
 	var ground := Ground.new()
 	ground.z_index = -10
 	add_child(ground)
+	_quest = Quests.on_stage(stage)
+	var story := Quests.set_on(stage)
+	if story != null:
+		ctx.wreck = TruckWreck.new()
+		entities.add_child(ctx.wreck)
+		ctx.wreck.setup(ctx, story, _quest != null)
+		ground.clearings[story.site] = TruckWreck.CLEARING
 	ground.setup(stage, ctx.camera, entities)
 
 	director = SpawnDirector.new()
@@ -134,13 +139,21 @@ func _build_ui() -> void:
 
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
-	pause_menu.can_pause = func() -> bool: return RunState.active and not _choosing and not _ending
+	pause_menu.can_pause = func() -> bool: return RunState.active and not _choosing and not _ending and _sign_panel == null
 	hud.pause_pressed.connect(pause_menu.request_open)
+	hud.interact_pressed.connect(_read_sign)
 
 
 func _process(delta: float) -> void:
 	if RunState.active and ctx.player.alive and not RunState.boss_phase:
 		RunState.time = minf(RunState.time + delta, ctx.stage.duration)
+	hud.set_prompt("READ THE SIGN" if _can_read_sign() else "")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"interact") and _can_read_sign():
+		get_viewport().set_input_as_handled()
+		_read_sign()
 
 
 # --- Level-ups and supply crates -------------------------------------------
@@ -232,16 +245,50 @@ func _finish(victory: bool) -> void:
 	screen.open(victory, coins_before)
 
 
-# --- Quest item ----------------------------------------------------------------
+# --- Beggo's truck --------------------------------------------------------------
 
-## The first elite or boss beaten was sitting on it.
-func _drop_quest_item(data: EnemyData, at: Vector2) -> void:
-	if data.tier == EnemyData.Tier.NORMAL:
+func _start_quest() -> void:
+	ctx.pickups.quest_texture = _quest.item_texture
+	ctx.wreck.found.connect(_on_wreck_found)
+	ctx.wreck.pile_cleared.connect(_on_pile_cleared)
+	Events.quest_item_collected.connect(_on_quest_item_collected)
+	hud.set_objective("Find the red truck", ctx.wreck.marker_position())
+
+
+func _on_wreck_found() -> void:
+	_show_debris_left()
+	Events.announcement.emit("THE RED TRUCK", "Something is buried here. Hose the debris away.", false)
+
+
+func _on_pile_cleared(left: int) -> void:
+	if left > 0:
+		_show_debris_left()
 		return
-	Events.enemy_killed.disconnect(_drop_quest_item)
-	ctx.pickups.spawn(Pickup.Kind.QUEST, at, 1.0, 14.0)
+	var at := ctx.wreck.position + TruckWreck.TOOLS_LAND
+	ctx.pickups.spawn(Pickup.Kind.QUEST, at, 1.0)
+	hud.set_objective("Pick up %s" % _quest.item_name, at + Vector2(0, -12))
+	Events.announcement.emit("SHAKEN LOOSE", "%s fell out of the truck." % _quest.item_name, false)
+
+
+func _show_debris_left() -> void:
+	var total := TruckWreck.PILES.size()
+	hud.set_objective("Clear the debris  %d/%d" % [total - ctx.wreck.piles_left(), total], ctx.wreck.marker_position())
 
 
 func _on_quest_item_collected() -> void:
 	Quests.complete(_quest)
+	hud.set_objective("")
 	Events.announcement.emit(_quest.item_name.to_upper(), "Recovered from the sands. Quest complete.", false)
+
+
+func _can_read_sign() -> bool:
+	return ctx.wreck != null and ctx.player.alive and not _choosing and not _ending \
+			and _sign_panel == null and ctx.wreck.sign_in_reach(ctx.player.position)
+
+
+func _read_sign() -> void:
+	if not _can_read_sign() or get_tree().paused:
+		return
+	_sign_panel = SignPanel.new(ctx.wreck.sign_text)
+	_sign_panel.closed.connect(func() -> void: _sign_panel = null)
+	add_child(_sign_panel)

@@ -34,6 +34,14 @@ static func current() -> QuestData:
 	return null
 
 
+## The quest that takes place on this map, whatever its state, or null.
+static func set_on(stage: StageData) -> QuestData:
+	for quest in ALL:
+		if quest.stage_id == stage.id:
+			return quest
+	return null
+
+
 ## The active quest whose item lies on this map, or null.
 static func on_stage(stage: StageData) -> QuestData:
 	for quest in ALL:

@@ -96,6 +96,9 @@ Final targets: 4-frame walk loops, optional 1-frame hurt. `EnemyData.hframes` an
 | `barrel.png` | 14×18 | |
 | `monument.png` | 34×44 | Ruined Council of Hose monument |
 | `skull.png` | 7×6 | |
+| `red_truck.png` | 92×48 | Beggo's ruined truck. Bottom-centre anchor, sand along the last 5 px |
+| `debris_piles.png` | 40×34 × 3 variants | Sinks from the bottom up as it is hosed away |
+| `wreck_sign.png` | 30×34 | Sign beside the truck; its text is `sign_text` in the quest's `.tres` |
 
 Props and their spawn weights are listed on `resources/stages/dry_wastelands.tres`.
 

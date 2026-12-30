@@ -6,6 +6,7 @@ extends CanvasLayer
 ## on wider or taller screens. On touch screens it adds a pause button.
 
 signal pause_pressed
+signal interact_pressed
 
 const W := 640.0
 const H := 360.0
@@ -32,6 +33,10 @@ var _banner_sub: Label
 var _bars: Array[ColorRect] = []
 var _right_column: Control
 var _pause_button: Button
+var _objective: Label
+var _marker: QuestMarker
+var _prompt: Button
+var _prompt_text: String
 var _banner_tween: Tween
 var _last_second: int = -1
 var _last_kills: int = -1
@@ -61,6 +66,8 @@ func _build() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UiTheme.theme  # themes do not propagate through CanvasLayers
 	add_child(root)
+	_marker = QuestMarker.new()
+	root.add_child(_marker)
 	var top_left := _pin(root, Vector2(0.0, 0.0))
 	var top := _pin(root, Vector2(0.5, 0.0))
 	var top_right := _pin(root, Vector2(1.0, 0.0))
@@ -103,6 +110,13 @@ func _build() -> void:
 	_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(top, _timer_label, Vector2(W * 0.5 - 60, 11))
 
+	_objective = UiTheme.label("", 8, QuestMarker.COLOR)
+	_objective.add_theme_constant_override("outline_size", 4)
+	_objective.add_theme_color_override("font_outline_color", UiTheme.INK)
+	_objective.size = Vector2(300, 10)
+	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place(top, _objective, Vector2(W * 0.5 - 150, 31))
+
 	_kills_label = UiTheme.label("KILLS 0")
 	_kills_label.size = Vector2(122, 10)
 	_kills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -126,6 +140,11 @@ func _build() -> void:
 	_pause_button.add_theme_stylebox_override("pressed", UiTheme.box(UiTheme.NAVY_LIGHT, UiTheme.BRASS, 1, 0))
 	_pause_button.pressed.connect(func() -> void: pause_pressed.emit())
 	_place(top_right, _pause_button, Vector2(W - PAUSE_BUTTON.x - 4, 10))
+	_prompt = Button.new()
+	_prompt.focus_mode = Control.FOCUS_NONE
+	_prompt.visible = false
+	_prompt.pressed.connect(func() -> void: interact_pressed.emit())
+	_place(bottom, _prompt, Vector2(W * 0.5, H - 74))
 	_set_touch_layout(Device.touch_mode)
 	Device.touch_mode_changed.connect(_set_touch_layout)
 
@@ -200,6 +219,28 @@ func _place(pin: Control, node: Control, design_pos: Vector2, anchor: Vector2 = 
 func _set_touch_layout(touch: bool) -> void:
 	_pause_button.visible = touch
 	_right_column.position.x = -W - (PAUSE_BUTTON.x + 6.0 if touch else 0.0)
+	_fit_prompt()
+
+
+## What to do on this map, with an arrow to `at`. An empty text clears both.
+func set_objective(text: String, at: Vector2 = Vector2.INF) -> void:
+	_objective.text = "OBJECTIVE: %s" % text if text != "" else ""
+	_marker.target = at
+
+
+## The interact button above the boss bar; an empty text hides it.
+func set_prompt(text: String) -> void:
+	if text != _prompt_text:
+		_prompt_text = text
+		_fit_prompt()
+
+
+func _fit_prompt() -> void:
+	_prompt.visible = _prompt_text != ""
+	_prompt.text = _prompt_text if Device.touch_mode else "[E]  %s" % _prompt_text
+	_prompt.custom_minimum_size.y = MenuHelpers.TOUCH_BUTTON_HEIGHT if Device.touch_mode else 20.0
+	_prompt.size = _prompt.get_combined_minimum_size()
+	_prompt.position.x = -roundf(_prompt.size.x * 0.5)
 
 
 func _process(_delta: float) -> void:

@@ -37,9 +37,9 @@ scripts/
   pickups/     Pickup, PickupManager
   progression/ UpgradeSystem, UpgradeOffer
   effects/     ParticleField, RingField, DamageNumbers, GameCamera, TelegraphZone
-  world/       Ground
+  world/       Ground, TruckWreck, DebrisPile
   town/        TownHub, TownHero, TownObject (→ TownPortal, TownBuilding, TownNpc, TownGuide), TownGround, ArrivalScene, HosiEncounter
-  ui/          Hud, LevelUpScreen, PauseMenu, EndScreen, menus, PixelBar; town/ TownHud, TownPanel (→ PortalPanel, BuildingPanel, TownMenu, DialoguePanel, SavesPanel)
+  ui/          Hud, QuestMarker, LevelUpScreen, PauseMenu, EndScreen, SignPanel, menus, PixelBar; town/ TownHud, TownPanel (→ PortalPanel, BuildingPanel, TownMenu, DialoguePanel, SavesPanel)
   game/        Game (run orchestrator)
 tests/         unit tests, headless run simulation, screenshot tool
 tools/         placeholder art + audio generators (Python)
@@ -75,6 +75,7 @@ Game (Node2D, scripts/game/game.gd)
 ├─ Entities (y-sorted)
 │   ├─ Player ── HealthComponent, WeaponController ── Weapon…, PassiveAbility
 │   ├─ EnemyManager (y-sorted) ── pooled Enemy nodes
+│   ├─ TruckWreck (quest map only) ── truck, sign, DebrisPile…
 │   └─ stage props
 ├─ ProjectileManager z   2       pooled Projectile sprites (both teams)
 ├─ ParticleField     z   3
@@ -157,7 +158,11 @@ unset; until the second is set Jon uses `CharacterData.unarmed_sheet`, the porta
 and Hósi carries an arrow. `HosiEncounter` opens a `DialoguePanel` and acts out its cues, and saves
 only at the end. Change what is said in `resources/dialogue/*.tres`; the format (lines, `*` cues,
 `#` cards) is described in `dialogue_data.gd`. A new cue needs a branch in `HosiEncounter._act()`.
-`Quests` lists every `QuestData`; `Game` drops the active quest's item from the first elite or boss.
+`Quests` lists every `QuestData`. On the quest's map `Game` places a `TruckWreck` at `QuestData.site`
+(truck, sign, `DebrisPile`s while the quest is active) and moves the HUD objective and its
+`QuestMarker` arrow along: find the truck, clear the debris, pick up the item. Debris is not an enemy:
+weapons aim through `Weapon.nearest_target()` and `ProjectileManager` passes player shots to
+`TruckWreck.take_hit()`. New weapons should use the same helper.
 
 ## 6. Performance
 
