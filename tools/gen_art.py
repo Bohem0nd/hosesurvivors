@@ -243,6 +243,26 @@ def gen_small():
                     {"O": (20, 16, 30), "M": (150, 150, 165), "R": (220, 50, 50), "B": (60, 110, 230),
                      "W": (240, 240, 240)}), "pickups/magnet.png")
 
+    # quest item: Beggo's toolbox, a hammer and a wrench sticking out
+    save(from_ascii([
+        "...OOO......OOO...",
+        "..OGGGO....OG.GO..",
+        "..OGGGGO...OGGGO..",
+        "...OHOO.....OGO...",
+        "...OHO.OOOO.OGO...",
+        "...OHOOYYYYOOGO...",
+        ".OOOHOYOOOOYOGOOO.",
+        "ORRRRRRRRRRRRRRRRO",
+        "ORrrrrrrrrrrrrrrRO",
+        "OOOOOOOYYYYOOOOOOO",
+        "ORRRRRRYyyYRRRRRRO",
+        "OrRRRRRRYYRRRRRRrO",
+        "OrRRRRRRRRRRRRRRrO",
+        "OrrrrrrrrrrrrrrrrO",
+        ".OOOOOOOOOOOOOOOO.",
+    ], {"O": (34, 16, 18), "R": (196, 62, 48), "r": (134, 38, 36), "Y": (214, 168, 64), "y": (255, 226, 130),
+        "G": (190, 200, 212), "H": (150, 96, 50)}), "pickups/beggos_tools.png")
+
     # soft shadow blob
     sh = Image.new("RGBA", (16, 6), T)
     ImageDraw.Draw(sh).ellipse([0, 0, 15, 5], fill=(0, 0, 0, 90))

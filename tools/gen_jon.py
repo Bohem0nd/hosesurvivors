@@ -8,7 +8,10 @@ Sheet layout (assets/sprites/characters/jon_hose.png), 48x48 px frames:
 
 Legs and arms are posed with two-bone IK and rasterised straight at game
 resolution (hard edges, fixed colour ramps), so nothing is ever rotated or
-scaled as an image. Run with:  python3 tools/gen_jon.py
+scaled as an image.
+
+Also writes jon_hose_unarmed.png: one row of the same 12 frames, before he is given
+the hose (no nozzle, no water tank, arms swinging). Run with:  python3 tools/gen_jon.py
 """
 import math
 import os
@@ -274,6 +277,50 @@ def draw(ang, legs, bob, tank_bob):
     return c.image()
 
 
+# Hand x from the shoulder for the arm on the same side as each STRIDE entry's leg:
+# arms swing against the legs.
+SWING = [-5.5, -4.0, -0.5, 3.5, 6.0, 4.5, 0.5, -3.5]
+
+
+# No tank, so no straps either: plain cloth instead.
+TORSO_BARE_PAL = {**TORSO_PAL, "s": TEE[1], "S": TEE[2]}
+
+
+def draw_unarmed(legs, bob, swing):
+    """swing: (near hand dx, far hand dx) from the shoulder."""
+    c = Canvas()
+    near, far = legs
+    hip_y = GROUND - 17.0 + bob
+    ankle_y = GROUND - 4.0
+
+    def arm(sh, dx, r):
+        hand = (sh[0] + dx, sh[1] + 13.2 - abs(dx) * 0.35)
+        el = two_bone(sh, hand, 7.0, 7.0, 1)     # elbows bend backwards
+        c.part(limb([sh, el, hand], [r, r - 0.4, 1.9], SKIN), SKIN[0])
+        c.part(limb([sh, tuple(s + (e - s) * 0.4 for s, e in zip(sh, el))], [r + 0.3, r + 0.2], TEE), TEE[0])
+        c.part(limb([hand, (hand[0] + 0.3, hand[1] + 0.8)], [2.0, 1.9], SKIN), SKIN[0])
+
+    arm((30.0, 18.5 + bob), swing[1], 2.9)
+    leg(c, (CX + 1.5, hip_y), (CX + 2.0 + far[0], ankle_y - far[1]), far[2], JEANS_FAR, BOOT)
+    leg(c, (CX - 1.5, hip_y), (CX - 1.0 + near[0], ankle_y - near[1]), near[2], JEANS, BOOT)
+    c.part(ascii_part(TORSO, TORSO_BARE_PAL, 16, 14 + bob))
+    c.part(ascii_part(HEAD, HEAD_PAL, 19, 4 + bob))
+    arm((18.0, 19.0 + bob), swing[0], 3.2)
+    return c.image()
+
+
+def build_unarmed():
+    stand = ((-4.0, 0, 0), (4.0, 0, 0))
+    out = [draw_unarmed(stand, b, (-1.5, 2.0)) for b in (0, 0, 1, 1)]
+    for k in range(WALK):
+        far = (k + 4) % 8
+        out.append(draw_unarmed((STRIDE[k], STRIDE[far]), WALK_BOB[k % 4], (SWING[k], SWING[far])))
+    img = Image.new("RGBA", (SIZE * len(out), SIZE), (0, 0, 0, 0))
+    for col, f in enumerate(out):
+        img.paste(f, (col * SIZE, 0))
+    return img
+
+
 def silhouette():
     """Generic hero outline for locked roster slots: no hose, arms at the sides."""
     c = Canvas()
@@ -310,6 +357,7 @@ def build():
 def main():
     img = build()
     img.save(os.path.join(OUT, "jon_hose.png"), optimize=True)
+    build_unarmed().save(os.path.join(OUT, "jon_hose_unarmed.png"), optimize=True)
     silhouette().save(os.path.join(OUT, "locked_silhouette.png"), optimize=True)
     print("wrote characters/jon_hose.png", img.size)
 

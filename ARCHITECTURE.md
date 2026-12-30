@@ -23,12 +23,12 @@
 
 ```
 assets/        sprites/ audio/ fonts/ shaders/   (all placeholders are generated; see ASSET_GUIDE.md)
-resources/     characters/ weapons/ projectiles/ enemies/ upgrades/ stages/ town/   (.tres data)
+resources/     characters/ weapons/ projectiles/ enemies/ upgrades/ stages/ town/ quests/ dialogue/   (.tres data)
 scenes/        town.tscn (hub), game.tscn, ui/main_menu.tscn
 scripts/
   autoload/    Events, InputSetup, SaveManager, AudioManager, RunState, UiTheme, Town, Device, Router
   data/        Resource class definitions (CharacterData, WeaponData, EnemyData, …)
-  core/        StatBlock, Stats, SpatialGrid, ObjectPool, GameContext
+  core/        StatBlock, Stats, Quests, SpatialGrid, ObjectPool, GameContext
   components/  HealthComponent
   player/      Player, WeaponController, PassiveAbility, passives/
   weapons/     Weapon (base), HoseWeapon
@@ -38,8 +38,8 @@ scripts/
   progression/ UpgradeSystem, UpgradeOffer
   effects/     ParticleField, RingField, DamageNumbers, GameCamera, TelegraphZone
   world/       Ground
-  town/        TownHub, TownHero, TownObject (→ TownPortal, TownBuilding, TownNpc), TownGround
-  ui/          Hud, LevelUpScreen, PauseMenu, EndScreen, menus, PixelBar; town/ TownHud, TownPanel (→ PortalPanel, BuildingPanel, TownMenu)
+  town/        TownHub, TownHero, TownObject (→ TownPortal, TownBuilding, TownNpc, TownGuide), TownGround, ArrivalScene, HosiEncounter
+  ui/          Hud, LevelUpScreen, PauseMenu, EndScreen, menus, PixelBar; town/ TownHud, TownPanel (→ PortalPanel, BuildingPanel, TownMenu, DialoguePanel, SavesPanel)
   game/        Game (run orchestrator)
 tests/         unit tests, headless run simulation, screenshot tool
 tools/         placeholder art + audio generators (Python)
@@ -56,7 +56,7 @@ paths/frame layout) or by pointing a `.tres` at a new texture.
 |---|---|
 | `Events` | Global signal bus (kills, damage, XP, level-up, boss, announcements, run start/end) |
 | `InputSetup` | Registers `move_*` and `pause` actions for keyboard + gamepad at startup |
-| `SaveManager` | JSON save in `user://save.json`: coins, unlocks, lifetime stats, settings. Version-tolerant merge |
+| `SaveManager` | Five save slots, `user://save_<n>.json` (coins, unlocks, town, quests, lifetime stats), and shared `settings.json`. Version-tolerant merge; adopts the old `save.json` |
 | `AudioManager` | `play(&"id")` sound hooks → `assets/audio/sfx/<id>.wav`; voice pool, per-id throttling, music |
 | `RunState` | The current run: clock, kills, coins, XP/level curve, boss phase, result |
 | `UiTheme` | Builds the UI `Theme`, palette constants, pixel-font label factory |
@@ -151,6 +151,14 @@ Panels extend `TownPanel` and pause the tree. To extend it:
 | A hero | `CharacterData` in the `roster` plus a HOME building with them as `keeper`; set `implemented` when playable |
 | A map | `StageData` in `stages`; `implemented = false` shows it sealed |
 
+**Story** — two flags in the save drive the opening: `town_visited` (the portal has opened)
+and `met_hosi` (Jon has a name and the hose). `TownHub` plays `ArrivalScene` while the first is
+unset; until the second is set Jon uses `CharacterData.unarmed_sheet`, the portal stays shut to him
+and Hósi carries an arrow. `HosiEncounter` opens a `DialoguePanel` and acts out its cues, and saves
+only at the end. Change what is said in `resources/dialogue/*.tres`; the format (lines, `*` cues,
+`#` cards) is described in `dialogue_data.gd`. A new cue needs a branch in `HosiEncounter._act()`.
+`Quests` lists every `QuestData`; `Game` drops the active quest's item from the first elite or boss.
+
 ## 6. Performance
 
 The target is the browser build: single-threaded WebAssembly, where GDScript runs
@@ -191,7 +199,7 @@ machines differ.
 | Command | What it checks |
 |---|---|
 | `godot --headless --import` | Project imports and every script parses |
-| `godot --headless --fixed-fps 60 res://tests/run_tests.tscn` | Unit/integration tests (Hosetown, touch, stats, grid, pool, health, XP curve, offers, evolution, damage, shields, pierce, pickups, armor/death, stage data) |
+| `godot --headless --fixed-fps 60 res://tests/run_tests.tscn` | Unit/integration tests (Hosetown, first encounter, save slots, touch, stats, grid, pool, health, XP curve, offers, evolution, damage, shields, pierce, pickups, armor/death, stage data) |
 | `godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- --god` | A bot plays the full 10 minutes, kills the boss, reaches the victory screen |
 | `… sim_run.tscn -- --bot=idle --then-restart` | Defeat flow, then restart into a second run |
 | `godot --headless --fixed-fps 60 res://tests/bench.tscn -- --effects` | Frame cost at 150, 450 and 1000 enemies (script only when headless) |

@@ -541,6 +541,57 @@ def portal():
     return out
 
 
+def portal_awaken():
+    """Dormant (frame 0: dead ring, dust on the steps) to fully open (last frame), one strip."""
+    awake = portal().crop((0, 0, 72, 80))
+    frames, cx, cy, r = 8, 36, 36, 26
+    rng = random.Random(12)
+    dust = [(x, 62 + i * 5 - rng.randint(0, 2), rng.choice([(98, 110, 140), (74, 86, 118), (132, 146, 176)]))
+            for i, half in enumerate((24, 30, 35)) for x in range(cx - half + 1, cx + half) if rng.random() < 0.62]
+    cracks = {(cx + int(math.cos(a) * rr), cy + int(math.sin(a) * rr))
+              for a in (0.7, 2.3, 3.9, 5.2) for rr in (r + 1, r + 2, r + 3, r + 4)}
+    out = Image.new("RGBA", (72 * frames, 80), (0, 0, 0, 0))
+    for f in range(frames):
+        t = f / (frames - 1)
+        img = awake.copy()
+        px = img.load()
+        for y in range(80):
+            for x in range(72):
+                if not px[x, y][3]:
+                    continue
+                dist = math.hypot(x - cx, y - cy)
+                if y < 63 and dist < r - 0.5:
+                    edge = r * (t ** 0.8)
+                    if f == 0 or dist > edge:            # an empty ring: a dark, dead pane
+                        px[x, y] = shade((30, 26, 40), 0.75 + 0.5 * dist / r) + (255,)
+                    elif dist > edge - 2.5:              # crackling rim of the opening
+                        px[x, y] = rng.choice([WATER_L, WATER_L, WATER, (255, 255, 255)]) + (255,)
+                elif y < 63:                             # the ring's brass wakes up from the bottom
+                    if (cy + r + 5 - y) / (2.0 * r + 10) >= t:
+                        g = sum(px[x, y][:3]) / 3
+                        px[x, y] = shade((g * 0.86, g * 0.8, g * 0.72), 0.62) + (255,)
+                        if (x, y) in cracks:
+                            px[x, y] = INK + (255,)
+        if f < 5:
+            for x, y, col in dust:
+                img.putpixel((x, y), col + (255,))
+        out.paste(img, (f * 72, 0))
+    return out
+
+
+def quest_arrow():
+    """Points down at whoever wants to talk."""
+    img = Image.new("RGBA", (13, 13), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(4, 1), (8, 1), (8, 5), (11, 5), (6, 10), (1, 5), (4, 5)], fill=BRASS)
+    d.line([4, 1, 4, 5], fill=BRASS_L)
+    d.line([4, 1, 8, 1], fill=BRASS_L)
+    d.line([1, 5, 3, 5], fill=BRASS_L)
+    d.line([8, 2, 8, 5], fill=BRASS_D)
+    d.line([11, 5, 6, 10], fill=BRASS_D)
+    return outlined(img)
+
+
 def grass_patch():
     rng = random.Random(4)
     img = Image.new("RGBA", (96, 56), (0, 0, 0, 0))
@@ -637,6 +688,8 @@ def main():
         save(ruin(c, 40 + i, 0.5, 0.2), "buildings/house_%s_ruin.png" % name)
     town_scenery.generate(save)
     save(portal(), "portal.png")
+    save(portal_awaken(), "portal_awaken.png")
+    save(quest_arrow(), "quest_arrow.png")
     save(grass_patch(), "grass_patch.png")
     gold, black = (226, 180, 66), (40, 38, 46)
     save(person((44, 80, 200), gold, (38, 68, 176), gold, (70, 46, 34), wide=2,

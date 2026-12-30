@@ -40,6 +40,7 @@
 
 ## Hosetown (first draft done)
 
+- [ ] Hósi's lines for when Jon returns with Beggo's tools (the quest only completes silently)
 - [ ] Design a service for each workplace
 - [ ] Playtest restoration costs
 - [ ] Town music (reuses the wasteland loop)

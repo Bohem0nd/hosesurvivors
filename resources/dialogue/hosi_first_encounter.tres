@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="0"]
+
+[resource]
+script = ExtResource("0")
+script_text = "* approach
+HOSI: By the Holy Hose… a person?!
+HOSI: An actual, living, breathing person? Here? In Hosetown?!
+PLAYER: Hosetown…?
+HOSI: Forgive me. It's been so long since I've spoken to anyone. I've even started giving the rocks names.
+HOSI: That one's Guðmundur. Terrible listener.
+PLAYER: Where am I? How did I get here?
+HOSI: Well, I was rather hoping you could tell me that. Who are you?
+PLAYER: I… I don't know.
+HOSI: You don't know your own name?
+PLAYER: I can't remember anything. The last thing I remember is waking up here.
+HOSI: How peculiar…
+HOSI: Come a little closer, would you?
+* closer
+HOSI: There's something awfully familiar about you.
+HOSI: Hmm… No. It couldn't be.
+PLAYER: Have we met before?
+HOSI: Perhaps. Or perhaps I've simply been talking to rocks for too long.
+HOSI: I'm Hósi Hjálparálfur, caretaker of Hosetown. Or what's left of it, anyway.
+PLAYER: What happened to this place?
+HOSI: Once, this was the heart of a great kingdom. The fountains flowed freely, the farms flourished, and the Council of Hose kept the realm in balance.
+HOSI: Until someone decided the Council had to die.
+PLAYER: Who?
+HOSI: We never learned their identity. Nor why they wanted the Council dead.
+HOSI: One by one, the members of the Council were hunted down. Without them to protect us, the kingdom fell.
+HOSI: That was a long, long time ago.
+HOSI: Now, nothing remains but the echoes of a fallen kingdom… and a very tired little elf with a shovel.
+PLAYER: And you've been here all this time? Alone?
+HOSI: Well, there's Guðmundur.
+PLAYER: …
+HOSI: Yes. Alone.
+HOSI: But perhaps your arrival is no coincidence. There's something I'd like you to try.
+HOSI: Here. Take this.
+* weapon
+# WEAPON RECEIVED | THE HOSE | | holy_hose
+PLAYER: A garden hose?
+HOSI: Careful! That is an ancient weapon of considerable pow—
+* spray
+HOSI: …
+HOSI: How in the seven hells did you do that?
+PLAYER: Do what?
+HOSI: You wielded it. Just like that. As though you'd been doing it your entire life.
+PLAYER: It feels… familiar.
+HOSI: Interesting. Very interesting indeed…
+PLAYER: Does that mean something?
+HOSI: It means we might just have a fighting chance.
+HOSI: Now, we can't have you wandering around without a name. Let's see…
+HOSI: You look like a Jon.
+PLAYER: Jon?
+HOSI: And given your rather remarkable ability to wield a hose…
+HOSI: Jon Hose.
+PLAYER: That's the best you could come up with?
+HOSI: I named a rock Guðmundur. What did you expect?
+# IDENTITY ESTABLISHED | JON HOSE
+JON: Jon Hose… I suppose that'll do.
+HOSI: Splendid! Now then, Jon. How would you feel about saving a kingdom?
+JON: I've only just found out what my name is.
+HOSI: And look how much progress we've already made!
+HOSI: Beyond that portal lie the remnants of our kingdom. Whatever evil brought about our downfall still holds dominion over those lands.
+HOSI: If we're to restore Hosetown to its former glory, we must first restore the Council of Hose.
+JON: Didn't you just tell me they were all dead?
+HOSI: Death is a rather complicated matter in Hosetown, Jon.
+HOSI: Besides, you'll have to trust me. One step at a time.
+JON: Where do we start?
+HOSI: With an old friend of mine. Beggo the Shopkeeper.
+HOSI: Beggo was the last member of the Council to be seen alive. He ventured into the Dry Wastelands in search of supplies.
+HOSI: Even as the kingdom crumbled around him, that stubborn bastard was determined to rebuild.
+HOSI: They caught up with him eventually.
+JON: I'm sorry.
+HOSI: Somewhere out there, beneath the sands of the Dry Wastelands, lie the remains of my old friend.
+HOSI: Beggo's tools could work wonders. If you can recover them, we might just have what we need to begin rebuilding Hosetown.
+JON: And perhaps I'll find some answers about who I am along the way.
+HOSI: Perhaps you'll find more answers than you bargained for.
+JON: What do you mean?
+HOSI: Nothing, nothing. Just the ramblings of an old elf.
+HOSI: I've written down what needs doing in the little book beside me. Consult it whenever you lose your way.
+HOSI: Now go, Jon Hose. Step through the portal, brave the Dry Wastelands, and bring those tools home.
+JON: I'll do my best.
+HOSI: May the Holy Hose guide you.
+* leave
+HOSI_MUTTERING: That face… the way he wields the hose…
+HOSI_MUTTERING: After all these years…
+HOSI_MUTTERING: Could it really be him?
+# NEW QUEST | THE LAST SHOPKEEPER | Enter the Dry Wastelands and recover Beggo's tools.
+"

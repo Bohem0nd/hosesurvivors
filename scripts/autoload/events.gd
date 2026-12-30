@@ -16,6 +16,7 @@ signal xp_changed(xp: int, required: int)
 signal level_up(new_level: int)
 signal coins_changed(coins: int)
 signal crate_collected
+signal quest_item_collected
 signal upgrade_applied(offer: UpgradeOffer)
 signal weapon_evolved(weapon: WeaponData)
 

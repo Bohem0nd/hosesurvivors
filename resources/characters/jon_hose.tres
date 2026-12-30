@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CharacterData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/character_data.gd" id="0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/jon_hose.png" id="1"]
 [ext_resource type="Resource" path="res://resources/weapons/holy_hose.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/player/passives/pressure_builds.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/jon_hose_portrait.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/jon_hose_unarmed.png" id="5"]
 
 [resource]
 script = ExtResource("0")
@@ -28,6 +29,7 @@ aim_rows = 17
 aim_pivot = Vector2(-1, 4)
 aim_pivot_steep = Vector2(10, -1.5)
 muzzle_length = 18.0
+unarmed_sheet = ExtResource("5")
 starting_weapon = ExtResource("2")
 passive_script = ExtResource("3")
 passive_params = {"interval": 20.0, "step": 0.01, "cap": 0.3}

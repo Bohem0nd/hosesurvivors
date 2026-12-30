@@ -50,6 +50,12 @@ itself if you switch apps or rotate to portrait. In a browser, **FULLSCREEN** on
 title screen hides the browser bars (not supported on iPhone; there, *Add to Home
 Screen* from Safari's share menu gives a full-screen icon instead).
 
+**Saving:** the game saves by itself whenever something changes in Hosetown or a run ends,
+in the browser's own storage (or the user folder on desktop). There are five save slots:
+**NEW GAME** starts in an empty one, **LOAD GAME** switches or deletes, and **MENU → SAVE GAME**
+in Hosetown can also save to another slot. Clearing the browser's site data deletes the saves,
+and they do not move between browsers or devices.
+
 Weapons fire on their own. Collect the blue droplets. Stay hydrated.
 
 ## Tests

@@ -27,6 +27,8 @@ extends Resource
 @export var aim_pivot: Vector2 = Vector2.ZERO
 @export var aim_pivot_steep: Vector2 = Vector2.ZERO
 @export var muzzle_length: float = 14.0
+## The same idle and walk frames before the character has a weapon, in a single row.
+@export var unarmed_sheet: Texture2D
 
 @export_group("Stats")
 @export var max_health: float = 100.0
@@ -53,6 +55,17 @@ extends Resource
 @export var town_sprite: Texture2D
 ## Things they say when talked to in the hub.
 @export var town_lines: Array[String] = []
+
+
+## Sheet row for a hose aimed at `angle` (its left/right side is up to the caller).
+func aim_row(angle: float) -> int:
+	return roundi((asin(sin(angle)) / PI + 0.5) * (aim_rows - 1))    # 0 = up, last = down
+
+
+## Tip of the drawn nozzle from the frame's centre, facing right.
+func nozzle_tip(angle: float) -> Vector2:
+	var elevation := asin(sin(angle))
+	return aim_pivot.lerp(aim_pivot_steep, absf(sin(elevation))) + Vector2.from_angle(elevation) * muzzle_length
 
 
 ## First idle frame (hose level), for menus.

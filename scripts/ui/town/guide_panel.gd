@@ -15,7 +15,9 @@ func _build() -> void:
 	panel.add_child(_column)
 	_column.add_child(UiTheme.label("QUEST LOG" if is_book else "HÓSI HJÁLPARÁLFUR", 16, UiTheme.BRASS, true))
 	if is_book:
-		_task("Meet Hósi beside the church", SaveManager.data["met_hosi"])
+		for quest in Quests.given():
+			_line(quest.title, UiTheme.BRASS)
+			_task(quest.objective, Quests.is_done(quest))
 		_task("Finish a run through the portal", SaveManager.data["runs"] > 0)
 		_task("Restore Jon's House", Town.is_restored(Town.find(&"house_jon_hose")))
 		_task("Restore the Church of the Holy Hose", Town.is_restored(Town.find(&"church")))

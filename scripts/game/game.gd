@@ -19,6 +19,8 @@ var _pending_level_ups: int = 0
 var _pending_crates: int = 0
 var _choosing: bool = false
 var _ending: bool = false
+## Quest whose item lies on this map; null if there is none to find.
+var _quest: QuestData
 
 
 func _ready() -> void:
@@ -38,6 +40,11 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died, CONNECT_DEFERRED)
 	Events.boss_defeated.connect(_on_boss_defeated, CONNECT_DEFERRED)
 	Events.weapon_evolved.connect(_on_weapon_evolved)
+	_quest = Quests.on_stage(stage)
+	if _quest != null:
+		ctx.pickups.quest_texture = _quest.item_texture
+		Events.enemy_killed.connect(_drop_quest_item)
+		Events.quest_item_collected.connect(_on_quest_item_collected)
 
 	RunState.start(character, stage)
 	AudioManager.play_music(stage.music)
@@ -223,3 +230,18 @@ func _finish(victory: bool) -> void:
 	var screen := EndScreen.new()
 	add_child(screen)
 	screen.open(victory, coins_before)
+
+
+# --- Quest item ----------------------------------------------------------------
+
+## The first elite or boss beaten was sitting on it.
+func _drop_quest_item(data: EnemyData, at: Vector2) -> void:
+	if data.tier == EnemyData.Tier.NORMAL:
+		return
+	Events.enemy_killed.disconnect(_drop_quest_item)
+	ctx.pickups.spawn(Pickup.Kind.QUEST, at, 1.0, 14.0)
+
+
+func _on_quest_item_collected() -> void:
+	Quests.complete(_quest)
+	Events.announcement.emit(_quest.item_name.to_upper(), "Recovered from the sands. Quest complete.", false)
