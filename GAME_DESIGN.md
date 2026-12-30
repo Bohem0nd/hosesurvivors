@@ -121,11 +121,11 @@ Stat formula: `(base + flat) × (1 + Σpercent) × Πmult`.
 | Enemy | Tier | Behavior | Notes | Status |
 |---|---|---|---|---|
 | Dry One | Normal | Chase | The baseline husk | **Implemented** |
-| Unregistered Hours | Normal | Weaving chase, arrives in clusters | Fast, fragile timesheets | **Implemented** |
+| Tumblehose | Normal | Weaving chase, arrives in clusters | Fast, fragile knots of garden hose | **Implemented** |
 | The Thirsty | Normal | Chase, sprints when close | Punishes standing still | **Implemented** |
-| Corrupted Meme | Normal | Fast, erratic weave | Glitching green face; hard to line up | **Implemented** |
-| Outlook Demon | Normal | Tough, arrives in packs, lunges when close | Shrugs off most knockback | **Implemented** |
-| Corporate Bureaucrat | Elite | Chase + regenerating shield | Drops a Supply Crate (free upgrade) | **Implemented** |
+| Mirage | Normal | Fast, erratic weave | A wavering blue double of Jon | **Implemented** |
+| Silt Ram | Normal | Tough, arrives in packs, lunges when close | Shrugs off most knockback | **Implemented** |
+| Wellkeeper | Elite | Chase + regenerating shield | Drops a Supply Crate (free upgrade) | **Implemented** |
 | The Great Drying | Boss | Drought zones, dust nova, summons; enrages at 50% | Final boss of the Wastelands | **Implemented** |
 | Meeting Invites | Normal | Swarm | | Phase 2 |
 | SNORRI.EXE, The Chairman | Boss | Digital barrages / paperwork summons | | Phase 3 |
@@ -141,16 +141,16 @@ monuments on an endless scrolling plain.
 | Time | Event |
 |---|---|
 | 0:00 | Dry Ones trickle in, ramping all run |
-| 1:00 | Unregistered Hours clusters begin |
+| 1:00 | Tumblehose clusters begin |
 | 2:30 | The Thirsty join |
-| 3:00 | Elite: Corporate Bureaucrat; Dry One reinforcements begin |
-| 4:00 | Corrupted Memes join; Hours and Thirsty reinforcements begin |
-| 5:00 | **Timesheet Audit** — encirclement by Unregistered Hours |
-| 5:30 | Outlook Demon packs begin |
-| 6:00 | Elite |
-| 7:00 | **Meeting Request** — encirclement by Outlook Demons |
-| 8:00 | **Middle Management** — two elites |
-| 8:20 | Extra Bureaucrats walk in until the boss arrives |
+| 3:00 | First Wellkeeper and Dry One reinforcements |
+| 4:00 | Mirages join alongside more Tumblehoses and Thirsty |
+| 5:00 | **A Bad Knot** — encirclement by Tumblehoses |
+| 5:30 | Silt Ram packs begin |
+| 6:00 | Another Wellkeeper |
+| 7:00 | **Stampede** — encirclement by Silt Rams |
+| 8:00 | **The Twin Wells** — two elites |
+| 8:20 | Extra Wellkeepers walk in until the boss arrives |
 | 9:00 | **Last Call** — encirclement by The Thirsty |
 | 10:00 | Boss: **The Great Drying**. Normal enemies are swept away, then return at a fifth of the rate. Kill it to win. |
 

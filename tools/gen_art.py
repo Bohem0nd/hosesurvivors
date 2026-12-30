@@ -85,27 +85,7 @@ def gen_jon():
 # Enemies
 # --------------------------------------------------------------------------
 def gen_enemies():
-    dry = from_ascii([
-        "....OOOOOOO.....",
-        "...ODDDDDDDO....",
-        "..ODDDcDDDDDO...",
-        "..ODeeDDDeeDO...",
-        "..ODeeDcDeeDO...",
-        "..ODDDDcDDDDO...",
-        "..ODDmmmmmDdO...",
-        "...ODDDDDDdO....",
-        "..OODDcDDDdOO...",
-        ".ODODDDcDDdODO..",
-        ".ODODDDDDddODO..",
-        ".OO.ODDcDdO.OO..",
-        "....ODDDddO.....",
-        "....ODO.OdO.....",
-        "...ODDO.OddO....",
-        "...OOOO.OOOO....",
-    ], {"O": (50, 32, 22), "D": (206, 166, 116), "d": (160, 120, 80), "c": (100, 66, 42),
-        "e": (255, 120, 40), "m": (60, 30, 20)})
-    save(sheet([dry, bob(dry)]), "enemies/dry_one.png")
-
+    # Wastelands enemy sheets are hand-authored. Only generate the reserve roster.
     hours = from_ascii([
         "..OOOOOOOOOO....",
         ".OWWWWWWWWWwO...",
@@ -126,27 +106,6 @@ def gen_enemies():
     ], {"O": (60, 56, 70), "W": (238, 232, 214), "w": (198, 190, 170), "l": (120, 130, 165), "R": (214, 48, 48)})
     tilted = hours.rotate(-8, resample=Image.NEAREST)
     save(sheet([hours, tilted]), "enemies/unregistered_hours.png")
-
-    thirsty = from_ascii([
-        ".....OOOOOO.....",
-        "....OTTTTTTO....",
-        "...OTeeTTeeTO...",
-        "...OTeeTTeeTO...",
-        "...OTTTTTTTTO...",
-        "...OTMMMMMMTO...",
-        "...OTMggggMTO...",
-        "...OTMMggMMtO...",
-        "....OTTggTtO....",
-        "..OOOTTTTttOOO..",
-        ".OTTOTTTTttOTTO.",
-        ".OTO.OTTttO.OTO.",
-        ".OO..OTTttO..OO.",
-        ".....OTOOtO.....",
-        "....OTTOOttO....",
-        "....OOOOOOOO....",
-    ], {"O": (40, 22, 40), "T": (156, 112, 146), "t": (112, 78, 106), "M": (40, 10, 20),
-        "g": (236, 92, 112), "e": (255, 244, 170)})
-    save(sheet([thirsty, bob(thirsty)]), "enemies/thirsty.png")
 
     bureaucrat = from_ascii([
         "......OOOOOOOO......",
@@ -231,60 +190,6 @@ def gen_enemies():
     ], {"O": (18, 12, 28), "H": (206, 44, 44), "B": (30, 104, 204), "W": (214, 230, 250),
         "w": (150, 176, 216), "Y": (255, 214, 70), "R": (232, 40, 40), "T": (255, 255, 255)})
     save(sheet([demon, bob(demon)]), "enemies/outlook_demon.png")
-
-    # Boss: The Great Drying -- procedural cracked sun-baked colossus, 64x64, 2 frames.
-    def boss(frame):
-        rnd = random.Random(7)
-        img = Image.new("RGBA", (64, 64), T)
-        px = img.load()
-        for y in range(64):
-            for x in range(64):
-                dx, dy = x - 31.5, y - 33.5
-                ang = math.atan2(dy, dx)
-                edge = 26 + 3.0 * math.sin(ang * 7 + 1.3) + 2.0 * math.sin(ang * 13)
-                d = math.hypot(dx, dy)
-                if d < edge:
-                    shade = 1.0 - 0.45 * (d / edge) + 0.12 * math.sin(x * 0.9) * math.cos(y * 0.7)
-                    lit = 1.0 + 0.25 * (-dx - dy) / 40.0
-                    r = int(min(255, 214 * shade * lit))
-                    g = int(min(255, 150 * shade * lit))
-                    b = int(min(255, 84 * shade * lit))
-                    px[x, y] = (r, g, b, 255)
-                elif d < edge + 1.5:
-                    px[x, y] = (54, 28, 16, 255)
-        d = ImageDraw.Draw(img)
-        # cracks
-        for _ in range(11):
-            x, y = 32 + rnd.uniform(-8, 8), 34 + rnd.uniform(-8, 8)
-            a = rnd.uniform(0, math.tau)
-            for _ in range(rnd.randint(8, 16)):
-                nx, ny = x + math.cos(a) * 2.2, y + math.sin(a) * 2.2
-                if math.hypot(nx - 32, ny - 34) > 24:
-                    break
-                d.line([x, y, nx, ny], fill=(88, 46, 24, 255))
-                x, y = nx, ny
-                a += rnd.uniform(-0.7, 0.7)
-        # horns of dust
-        for sx in (-1, 1):
-            d.polygon([(32 + sx * 14, 12), (32 + sx * 24, 1), (32 + sx * 20, 15)], fill=(120, 70, 40, 255),
-                      outline=(54, 28, 16, 255))
-        # eyes
-        glow = (255, 240, 150, 255) if frame == 0 else (255, 255, 230, 255)
-        for sx in (-1, 1):
-            cx = 32 + sx * 10
-            d.polygon([(cx - 6, 24), (cx + 6, 27 + sx * -2), (cx + 5, 32), (cx - 5, 31)], fill=(60, 14, 8, 255))
-            d.rectangle([cx - 3, 27, cx + 2, 30], fill=(255, 90, 30, 255))
-            d.rectangle([cx - 1, 28, cx, 29], fill=glow)
-        # mouth
-        my = 44 if frame == 0 else 45
-        d.polygon([(18, my - 3), (46, my - 3), (42, my + 7), (22, my + 7)], fill=(40, 10, 6, 255))
-        for i in range(6):
-            tx = 20 + i * 4.4
-            d.polygon([(tx, my - 3), (tx + 4, my - 3), (tx + 2, my + 1)], fill=(244, 226, 190, 255))
-            d.polygon([(tx + 2, my + 7), (tx + 6, my + 7), (tx + 4, my + 3)], fill=(244, 226, 190, 255))
-        return img
-
-    save(sheet([boss(0), boss(1)]), "enemies/great_drying.png")
 
 
 # --------------------------------------------------------------------------

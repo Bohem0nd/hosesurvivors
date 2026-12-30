@@ -1,6 +1,7 @@
 # HOSE SURVIVORS — Asset Guide
 
-Everything under `assets/sprites` and `assets/audio` is a **generated placeholder**
+The seven Dry Wastelands enemy strips are original pixel art. The placeholder generators skip them.
+Other sprites and audio include generated placeholders
 (`tools/gen_art.py`, `tools/gen_jon.py`, `tools/gen_town.py`, `tools/gen_audio.py`). To replace one, overwrite the file
 with the same name and frame layout — no code or data changes needed. To use a
 different size or frame count, edit the matching `.tres` in `resources/`.
@@ -62,13 +63,17 @@ Icons for weapons/upgrades: `assets/sprites/ui/icons/<id>.png`, **16×16**, with
 
 | File | Frame | Frames | Brief |
 |---|---|---|---|
-| `dry_one.png` | 16×16 | 2 | Cracked, sand-coloured husk with ember eyes |
-| `unregistered_hours.png` | 16×16 | 2 | Furious floating timesheet, red "overdue" marks |
-| `thirsty.png` | 16×16 | 2 | Gaunt purple figure, gaping mouth, lolling tongue |
-| `corrupted_meme.png` | 16×16 | 2 | Glitching green troll grin, magenta tear lines |
-| `outlook_demon.png` | 20×21 | 2 | Blue-and-white envelope with red horns, burning eyes and fangs |
-| `bureaucrat.png` | 20×25 | 2 | Grey suit, red tie, glasses, briefcase |
-| `great_drying.png` | 64×64 | 2 | Colossal cracked sun-baked face, horns of dust, glowing eyes |
+| `dry_one.png` | 16×16 | 2 | Cracked husk, ember eyes, red sash |
+| `tumblehose.png` | 16×16 | 2 | Green garden hose knotted around a pair of yellow eyes |
+| `thirsty.png` | 16×16 | 2 | Purple sprinter with a long pink tongue |
+| `mirage.png` | 16×16 | 2 | Heat-distorted cyan double of Jon with a brass nozzle |
+| `silt_ram.png` | 20×21 | 2 | Rust-red charging ram with brass pipe horns |
+| `wellkeeper.png` | 20×25 | 2 | Sandstone guardian with a blue cistern and a tap |
+| `great_drying.png` | 64×64 | 2 | Horned sandstone face with pulsing fissures above a sand vortex |
+
+![The seven Wastelands enemies at enlarged pixel scale](.github/wastelands.png)
+
+The existing timesheet, bureaucrat, corrupted meme and Outlook demon sheets remain available for future stages.
 
 Final targets: 4-frame walk loops, optional 1-frame hurt. `EnemyData.hframes` and
 `anim_fps` control playback; `radius` is the gameplay hit circle (keep art within it ±30%).

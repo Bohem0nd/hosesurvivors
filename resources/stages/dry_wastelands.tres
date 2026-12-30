@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://scripts/data/spawn_wave.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/stage_event.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/enemies/dry_one.tres" id="3"]
-[ext_resource type="Resource" path="res://resources/enemies/unregistered_hours.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/enemies/tumblehose.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/enemies/thirsty.tres" id="5"]
-[ext_resource type="Resource" path="res://resources/enemies/bureaucrat.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/enemies/wellkeeper.tres" id="6"]
 [ext_resource type="Resource" path="res://resources/enemies/great_drying.tres" id="7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/wasteland_ground.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/dead_bush.png" id="9"]
@@ -15,8 +15,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/monument.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/skull.png" id="13"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/wasteland_loop.wav" id="14"]
-[ext_resource type="Resource" path="res://resources/enemies/corrupted_meme.tres" id="15"]
-[ext_resource type="Resource" path="res://resources/enemies/outlook_demon.tres" id="16"]
+[ext_resource type="Resource" path="res://resources/enemies/mirage.tres" id="15"]
+[ext_resource type="Resource" path="res://resources/enemies/silt_ram.tres" id="16"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("1")
@@ -54,8 +54,8 @@ script = ExtResource("2")
 time = 180.0
 enemy = ExtResource("6")
 count = 1
-announcement = "ELITE INCOMING"
-subtitle = "A Corporate Bureaucrat would like a word."
+announcement = "WATER BELOW"
+subtitle = "A Wellkeeper guards the last drops."
 sfx = &"elite_intro"
 
 [sub_resource type="Resource" id="s4"]
@@ -64,8 +64,8 @@ time = 300.0
 enemy = ExtResource("4")
 count = 44
 pattern = 1
-announcement = "TIMESHEET AUDIT"
-subtitle = "Your Unregistered Hours have found you."
+announcement = "A BAD KNOT"
+subtitle = "Tumblehoses on all sides. Pull gently."
 sfx = &"elite_intro"
 
 [sub_resource type="Resource" id="s5"]
@@ -73,8 +73,8 @@ script = ExtResource("2")
 time = 360.0
 enemy = ExtResource("6")
 count = 1
-announcement = "ELITE INCOMING"
-subtitle = "Per my last email..."
+announcement = "THE PIPES ARE KNOCKING"
+subtitle = "Another Wellkeeper stirs."
 sfx = &"elite_intro"
 
 [sub_resource type="Resource" id="s6"]
@@ -82,8 +82,8 @@ script = ExtResource("2")
 time = 480.0
 enemy = ExtResource("6")
 count = 2
-announcement = "MIDDLE MANAGEMENT"
-subtitle = "Two Bureaucrats. One agenda."
+announcement = "THE TWIN WELLS"
+subtitle = "Two Wellkeepers. Both full."
 sfx = &"elite_intro"
 
 [sub_resource type="Resource" id="s7"]
@@ -133,8 +133,8 @@ time = 420.0
 enemy = ExtResource("16")
 count = 14
 pattern = 1
-announcement = "MEETING REQUEST"
-subtitle = "The Outlook Demons have found a slot that works for everyone."
+announcement = "STAMPEDE"
+subtitle = "Silt Rams are closing in."
 sfx = &"elite_intro"
 
 [sub_resource type="Resource" id="s12"]
