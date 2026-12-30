@@ -1,8 +1,14 @@
 class_name RingField
 extends Node2D
-## Ground-level effects: expanding shockwave rings and fading puddles.
+## Ground-level effects: expanding shockwave rings and fading puddles. Every one is a
+## plain quad that ring.gdshader turns into a circle: draw_arc/draw_circle would build
+## and upload a new polygon per ring per frame, each with its own draw call.
 
 const MAX_ITEMS := 90
+const RING_SHADER := preload("res://assets/shaders/ring.gdshader")
+
+static var _material: ShaderMaterial
+static var _pixel: ImageTexture
 
 class Item:
 	var pos: Vector2
@@ -15,6 +21,16 @@ class Item:
 	var width: float
 
 var _items: Array[Item] = []
+
+
+func _init() -> void:
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = RING_SHADER
+		var image := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+		image.fill(Color.WHITE)
+		_pixel = ImageTexture.create_from_image(image)
+	material = _material
 
 
 func ring(pos: Vector2, r0: float, r1: float, life: float, color: Color, width: float = 1.0) -> void:
@@ -56,14 +72,17 @@ func _draw() -> void:
 	for it in _items:
 		var t := 1.0 - it.life / it.max_life
 		var c := it.color
+		var extent: Vector2
+		var width := 0.0
 		if it.filled:
 			var grow := minf(1.0, t * 6.0)
 			c.a *= 1.0 - t
 			# Squashed circle reads as a puddle on the ground plane.
-			draw_set_transform(it.pos, 0.0, Vector2(1.0, 0.6))
-			draw_circle(Vector2.ZERO, lerpf(it.r0, it.r1, grow), c)
+			extent = Vector2(1.0, 0.6) * lerpf(it.r0, it.r1, grow)
 		else:
 			c.a *= 1.0 - t * t
-			draw_set_transform(it.pos, 0.0, Vector2.ONE)
-			draw_arc(Vector2.ZERO, lerpf(it.r0, it.r1, 1.0 - (1.0 - t) * (1.0 - t)), 0.0, TAU, 24, c, it.width)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			width = maxf(1.0, roundf(it.width))
+			extent = Vector2.ONE * (lerpf(it.r0, it.r1, 1.0 - (1.0 - t) * (1.0 - t)) + width * 0.5)
+		# The texture is 1x1, so this source rect is the quad's UV range (see the shader).
+		draw_texture_rect_region(_pixel, Rect2(it.pos - extent, extent * 2.0),
+				Rect2(width * 2.0, 0.0, 1.0, 1.0), c, false, false)

@@ -28,7 +28,7 @@
 - [ ] Listen to the placeholder audio mix (never played through real speakers)
 - [ ] Gamepad test on real hardware
 - [ ] Play on a real phone and tablet (tested only in an emulated Pixel 7 in headless Chromium)
-- [ ] Frame-time profile with a GPU at 450 enemies
+- [ ] Frame-time profile with a GPU at 450 enemies (`tests/bench.tscn`; so far measured with software WebGL only)
 - [ ] Install export templates and produce a Windows build
 
 ## Known issues

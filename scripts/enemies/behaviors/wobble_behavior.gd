@@ -7,10 +7,10 @@ extends EnemyBehavior
 
 
 func start(enemy: Enemy, _ctx: GameContext) -> void:
-	enemy.state[&"phase"] = randf() * TAU
+	enemy.state_value = randf() * TAU
 
 
 func update(enemy: Enemy, _ctx: GameContext, dir: Vector2, _dist: float, delta: float) -> Vector2:
-	var phase: float = enemy.state.get(&"phase", 0.0) + frequency * delta
-	enemy.state[&"phase"] = phase
+	var phase := enemy.state_value + frequency * delta
+	enemy.state_value = phase
 	return (dir + dir.orthogonal() * sin(phase) * amplitude) * enemy.speed

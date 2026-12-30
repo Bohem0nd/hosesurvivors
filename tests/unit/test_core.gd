@@ -85,6 +85,47 @@ func test_grid_nearest_matches_brute_force() -> void:
 		e.free()
 
 
+## The grid only covers a window around the player; enemies and searches beyond its
+## edge must still give exact answers.
+func test_grid_rebuild_is_exact_beyond_its_window() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	var enemies := _enemies(300, 2500.0, rng)
+	var positions := PackedVector2Array()
+	var radii := PackedFloat32Array()
+	for e in enemies:
+		positions.append(e.position)
+		radii.append(e.radius)
+	var grid := SpatialGrid.new(32.0)
+	grid.rebuild(Vector2(300, -200), enemies, positions, radii)
+	for trial in 60:
+		var pos := Vector2(rng.randf_range(-2500, 2500), rng.randf_range(-2500, 2500))
+		var reach := rng.randf_range(20.0, 500.0)
+		var got: Array[Enemy] = []
+		grid.query_circle(pos, reach, got)
+		var expected := 0
+		var best: Enemy = null
+		var best_d := reach
+		for e in enemies:
+			var d := e.position.distance_to(pos)
+			if d <= reach + e.radius:
+				expected += 1
+			if d < best_d:
+				best_d = d
+				best = e
+		check_eq(got.size(), expected, "query trial %d" % trial)
+		check(grid.nearest(pos, reach) == best, "nearest trial %d" % trial)
+	# Respawned elsewhere since the rebuild: must not be found at the old spot.
+	var moved := enemies[0]
+	var old := moved.position
+	moved.position += Vector2(5000, 0)
+	var found: Array[Enemy] = []
+	grid.query_circle(old, 1.0, found)
+	check(not found.has(moved), "stale entries are ignored")
+	for e in enemies:
+		e.free()
+
+
 func test_grid_clear() -> void:
 	var grid := SpatialGrid.new(32.0)
 	var e := Enemy.new()
