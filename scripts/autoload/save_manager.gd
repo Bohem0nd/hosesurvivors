@@ -27,7 +27,7 @@ func _defaults() -> Dictionary:
 		"town_visited": false,
 		"last_character": "",
 		"last_stage": "",
-		"settings": {"master_volume": 0.8, "music_volume": 0.6, "screen_shake": 1.0},
+		"settings": {"master_volume": 0.8, "music_volume": 0.6, "sfx_volume": 0.5, "screen_shake": 1.0},
 	}
 
 
@@ -58,6 +58,10 @@ func save_game() -> void:
 		push_warning("Could not write save file: %s" % FileAccess.get_open_error())
 		return
 	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	if OS.has_feature("web"):
+		# Flush settings to browser storage before a quick reload can lose them.
+		JavaScriptBridge.force_fs_sync()
 
 
 func get_coins() -> int:

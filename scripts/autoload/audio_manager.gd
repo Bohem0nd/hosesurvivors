@@ -5,7 +5,17 @@ extends Node
 
 const SFX_DIR := "res://assets/audio/sfx/"
 const VOICES := 14
-const MIN_INTERVAL := 0.045  # seconds between two plays of the same id
+const SFX_BUS := &"SFX"
+# Keep swarms and pickup chains from turning individual sounds into a buzz.
+const MIN_INTERVAL_MS := {
+	&"water_hit": 95,
+	&"enemy_death": 115,
+	&"xp_pickup": 105,
+	&"coin_pickup": 150,
+	&"crate_open": 250,
+	&"boss_attack": 150,
+	&"ui_move": 80,
+}
 
 var _streams: Dictionary = {}     # StringName -> AudioStream or null
 var _last_played: Dictionary = {} # StringName -> msec
@@ -16,8 +26,11 @@ var _music: AudioStreamPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(AudioServer.bus_count - 1, SFX_BUS)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		p.bus = SFX_BUS
 		add_child(p)
 		_voices.append(p)
 	_music = AudioStreamPlayer.new()
@@ -32,13 +45,17 @@ func apply_volume() -> void:
 	var master := SaveManager.get_setting("master_volume", 0.8)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master, 0.0001)))
 	_music.volume_db = linear_to_db(maxf(SaveManager.get_setting("music_volume", 0.6), 0.0001)) - 8.0
+	var bus := AudioServer.get_bus_index(SFX_BUS)
+	var sfx := SaveManager.get_setting("sfx_volume", 0.5)
+	AudioServer.set_bus_volume_linear(bus, clampf(sfx, 0.0001, 1.0))
+	AudioServer.set_bus_mute(bus, sfx <= 0.0)
 
 
-func play(id: StringName, volume_db: float = 0.0, pitch_variance: float = 0.08) -> void:
+func play(id: StringName, volume_db: float = 0.0, pitch_variance: float = 0.025) -> void:
 	if id == &"":
 		return
 	var now := Time.get_ticks_msec()
-	if now - int(_last_played.get(id, -1000)) < int(MIN_INTERVAL * 1000.0):
+	if now - int(_last_played.get(id, -1000)) < int(MIN_INTERVAL_MS.get(id, 45)):
 		return
 	var stream := _get_stream(id)
 	if stream == null:

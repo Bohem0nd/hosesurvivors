@@ -128,7 +128,7 @@ func _collect(p: Pickup) -> void:
 		Pickup.Kind.XP:
 			_xp_count -= 1
 			RunState.add_xp(maxi(1, roundi(p.value * player.stats.get_stat(Stats.XP_GAIN))))
-			AudioManager.play(&"xp_pickup", -8.0, 0.15)
+			AudioManager.play(&"xp_pickup", -8.0, 0.06)
 		Pickup.Kind.COIN:
 			RunState.add_coins(maxi(1, roundi(p.value * player.stats.get_stat(Stats.COIN_GAIN))))
 			AudioManager.play(&"coin_pickup", -6.0)

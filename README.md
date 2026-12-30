@@ -40,6 +40,10 @@ godot
 | Interact (Hosetown) | E / Enter / Space, or click the prompt | A | Tap the prompt |
 | Menus | Arrows + Enter, or mouse | Stick/d-pad + A | Tap |
 
+Use **SFX − / +** on the title or pause screen to adjust effects in 10% steps.
+The setting starts at 50%, saves automatically, and leaves music alone. At 0%,
+all effects including menu sounds are muted.
+
 On phones and tablets, play in landscape. The game fills the screen whatever its
 shape: wider or taller screens show more of the world around Jon. It pauses by
 itself if you switch apps or rotate to portrait. In a browser, **FULLSCREEN** on the

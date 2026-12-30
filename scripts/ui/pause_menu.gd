@@ -36,6 +36,7 @@ func _ready() -> void:
 	frame.add_child(box)
 	_resume = MenuHelpers.button("RESUME", close)
 	box.add_child(_resume)
+	box.add_child(MenuHelpers.sfx_controls())
 	box.add_child(MenuHelpers.button("RESTART RUN", func() -> void: Router.start_run(RunState.character, RunState.stage)))
 	box.add_child(MenuHelpers.button("BACK TO HOSETOWN", Router.goto_town))
 	Device.orientation_blocked.connect(request_open)
