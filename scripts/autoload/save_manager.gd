@@ -25,6 +25,7 @@ func _defaults() -> Dictionary:
 		"unlocked_characters": ["jon_hose"],
 		"buildings": {},  # building id -> tiers restored
 		"town_visited": false,
+		"met_hosi": false,
 		"last_character": "",
 		"last_stage": "",
 		"settings": {"master_volume": 0.8, "music_volume": 0.6, "sfx_volume": 0.5, "screen_shake": 1.0},

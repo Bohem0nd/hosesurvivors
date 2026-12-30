@@ -198,3 +198,22 @@ func test_first_visit_intro_plays_once() -> void:
 	hub = _make_hub()
 	check(hub.hero.can_move, "no intro the second time")
 	await _free_hub(hub)
+
+
+func test_church_guide_and_quest_book() -> void:
+	_fresh()
+	var hub := _make_hub()
+	for object: TownGuide in [hub.quest_book, hub.hosi, hub.quest_book]:
+		hub.hero.position = object.position + Vector2(0, 10)
+		await tree.process_frame
+		check_eq(hub.focus, object, "guide and book have distinct prompts")
+		hub.use_focus()
+		check(hub.panel is GuidePanel and tree.paused, "guide panel pauses town")
+		check_eq((hub.panel as GuidePanel).is_book, object.is_book, "correct page")
+		hub.panel.close()
+		if object == hub.hosi:
+			check(SaveManager.data["met_hosi"], "meeting Hósi counts")
+	hub.hero.position = Town.find(&"church").position + Vector2(0, 10)
+	await tree.process_frame
+	check(hub.focus is TownBuilding, "church entrance remains accessible")
+	await _free_hub(hub)
