@@ -1,90 +1,61 @@
 class_name TownGround
 extends Node2D
-## Hosetown's ground: the wasteland tile, a plaza around the portal, worn paths to
-## every building, and scattered props that keep clear of all of them.
+## Flagstone streets lead from the portal to each door. The skyline sits beyond
+## the walkable north edge, behind the church.
 
-const PATH := Color("b98f62")
-const PATH_EDGE := Color("7d5a3c")
-const PEBBLE := Color("d8b88c")
-const PATH_WIDTH := 20.0
-const PLAZA := Vector2(78, 42)
-const SEED := 767
+const SKYLINE := preload("res://assets/sprites/town/skyline.png")
+const ROAD := preload("res://assets/sprites/town/road.png")
+const PLAZA := preload("res://assets/sprites/town/plaza.png")
+const HALF_WIDTH := 12.0
 
 var _town: TownData
-var _paths: Array[PackedVector2Array] = []
+var _streets: Array[Rect2] = []
+var _hero: TownHero
+var _tall_props: Array[Sprite2D] = []
 
 
-func setup(town: TownData, decor_parent: Node2D, solids: Array[Rect2]) -> void:
+func setup(town: TownData, decor_parent: Node2D, hero: TownHero) -> void:
 	_town = town
+	_hero = hero
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	for building in town.buildings:
-		# Along the plaza's row or column first, then a bend up to the front door.
 		var door := building.position + Vector2(0, 8)
-		var bend := Vector2(0.0, door.y) if absf(door.x) < 200.0 else Vector2(signf(door.x) * 160.0, door.y)
-		_paths.append(PackedVector2Array([Vector2.ZERO, Vector2(bend.x, 0.0), bend, door]))
-	_scatter_decor(decor_parent, solids)
+		var bend_x := 0.0 if absf(door.x) < 200.0 else signf(door.x) * 160.0
+		var path := PackedVector2Array([Vector2.ZERO, Vector2(bend_x, 0), Vector2(bend_x, door.y), door])
+		for i in path.size() - 1:
+			if path[i] != path[i + 1]:
+				var street := Rect2(path[i], path[i + 1] - path[i]).abs().grow(HALF_WIDTH)
+				if not _streets.has(street):
+					_streets.append(street)
+
+	for texture in town.decor:
+		for at in town.decor[texture]:
+			var prop := Sprite2D.new()
+			prop.texture = texture
+			prop.offset.y = -texture.get_height() * 0.5
+			prop.position = at
+			prop.flip_h = at.x > 0
+			decor_parent.add_child(prop)
+			if texture.get_height() >= 36:
+				_tall_props.append(prop)
+
+
+func _process(delta: float) -> void:
+	# Scenery is passable. Keep the hero visible behind towers and carts.
+	for prop in _tall_props:
+		var behind := prop.get_rect().has_point(_hero.position - prop.position)
+		prop.modulate.a = move_toward(prop.modulate.a, TownBuilding.FADED if behind else 1.0, delta * 6.0)
 
 
 func _draw() -> void:
-	var margin := Device.MAX_VIEW * 0.5
-	var tile := _town.ground_texture
-	var from := ((_town.bounds.position - margin) / tile.get_size()).floor() * tile.get_size()
-	draw_set_transform(from)
-	draw_texture_rect(tile, Rect2(Vector2.ZERO, _town.bounds.end + margin - from), true)
-	draw_set_transform(Vector2.ZERO)
-	# All edges first, so crossing paths join up instead of cutting each other.
-	for pass_ in [[PATH_EDGE, 2.0], [PATH, 0.0]]:
-		for path in _paths:
-			for i in path.size() - 1:
-				_draw_segment(path[i], path[i + 1], PATH_WIDTH * 0.5 + pass_[1], pass_[0])
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, PLAZA.y / PLAZA.x))
-		draw_circle(Vector2.ZERO, PLAZA.x + pass_[1] * 1.5, pass_[0])
-		draw_set_transform(Vector2.ZERO)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEED
-	for path in _paths:
-		for i in path.size() - 1:
-			for n in int(path[i].distance_to(path[i + 1]) / 14.0):
-				var at := path[i].lerp(path[i + 1], rng.randf()) \
-						+ Vector2(rng.randf_range(-8, 8), rng.randf_range(-7, 7))
-				draw_rect(Rect2(at.floor(), Vector2(rng.randi_range(1, 3), 1)),
-						PEBBLE if rng.randf() < 0.5 else PATH_EDGE)
-
-
-## Straight stretch with round ends, squashed a little like everything on the ground.
-func _draw_segment(a: Vector2, b: Vector2, half_width: float, color: Color) -> void:
-	draw_line(a, b, color, half_width * 2.0)
-	draw_circle(a, half_width, color)
-	draw_circle(b, half_width, color)
-
-
-func _scatter_decor(parent: Node2D, solids: Array[Rect2]) -> void:
-	if _town.decor.is_empty():
-		return
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEED
-	var area := _town.bounds.grow(60.0)
-	for n in _town.decor_count:
-		var at := Vector2(rng.randf_range(area.position.x, area.end.x),
-				rng.randf_range(area.position.y, area.end.y)).floor()
-		var tex := _town.decor[rng.randi() % _town.decor.size()]
-		var flip := rng.randf() < 0.5
-		if _is_clear(at, solids):
-			var prop := Sprite2D.new()
-			prop.texture = tex
-			prop.offset.y = -tex.get_height() * 0.5
-			prop.position = at
-			prop.flip_h = flip
-			parent.add_child(prop)
-
-
-func _is_clear(at: Vector2, solids: Array[Rect2]) -> bool:
-	if (at / PLAZA).length() < 1.4:
-		return false
-	for rect in solids:
-		if rect.grow(26.0).has_point(at):
-			return false
-	for path in _paths:
-		for i in path.size() - 1:
-			if at.distance_to(Geometry2D.get_closest_point_to_segment(at, path[i], path[i + 1])) < PATH_WIDTH + 6.0:
-				return false
-	return true
+	var area := _town.bounds.grow(64.0)
+	draw_texture_rect(_town.ground_texture, area, true)
+	draw_texture(SKYLINE, Vector2(-SKYLINE.get_width() * 0.5, _town.bounds.position.y - SKYLINE.get_height()))
+	# The source follows world coordinates so pavers line up at every crossing.
+	for street in _streets:
+		draw_rect(street.grow(3), Color("11162e"))
+	for street in _streets:
+		draw_rect(street.grow(1), Color("7385a5"))
+	for street in _streets:
+		draw_texture_rect_region(ROAD, street, street, Color.WHITE, false, false)
+	draw_texture(PLAZA, -PLAZA.get_size() * 0.5)

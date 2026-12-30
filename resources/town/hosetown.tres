@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TownData" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="TownData" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/town_data.gd" id="0"]
 [ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1"]
@@ -29,11 +29,13 @@
 [ext_resource type="Resource" path="res://resources/town/buildings/meme_foundry.tres" id="26"]
 [ext_resource type="Resource" path="res://resources/town/buildings/beggos.tres" id="27"]
 [ext_resource type="Resource" path="res://resources/town/buildings/black_ball_forge.tres" id="28"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/wasteland_ground.png" id="29"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/dead_bush.png" id="30"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/broken_pipe.png" id="31"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/barrel.png" id="32"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/skull.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/flagstones.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/broken_lamp.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/unlit_torch.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/broken_crate.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/broken_cart.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/banner_tower.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/ruined_wall.png" id="36"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/wasteland_loop.wav" id="34"]
 
 [resource]
@@ -47,6 +49,12 @@ buildings = Array[ExtResource("3")]([ExtResource("14"), ExtResource("15"), ExtRe
 bounds = Rect2(-560, -370, 1120, 740)
 spawn_point = Vector2(0, 66)
 ground_texture = ExtResource("29")
-decor = Array[Texture2D]([ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("33")])
-decor_count = 70
+decor = Dictionary[Texture2D, PackedVector2Array]({
+ExtResource("30"): PackedVector2Array(-500, -232, -351, -175, -52, -29, 52, -29, 352, -170, 505, -214, -384, 22, 379, 22, -197, 161, 193, 162, -372, 246, 374, 238, 85, 285, -215, 357, 533, 366),
+ExtResource("31"): PackedVector2Array(-100, -126, 100, -126, -95, 68, 95, 68, -126, 220, 126, 211, -232, -97, 232, -94, -310, 97, 328, 97, -517, 235, 503, 205, -66, 362, 44, 362, -374, -296, 381, -304),
+ExtResource("32"): PackedVector2Array(-302, -314, 112, -248, -458, -118, 463, -140, -202, -68, 194, -78, -522, 99, 440, 120, -255, 96, 290, 99, 42, 172, 195, 211, -403, 320, 407, 327, -232, 288, 301, 361, -539, -335, 544, -320),
+ExtResource("33"): PackedVector2Array(-144, -281, 313, -297, -375, -90, 408, -99, -57, 104, 232, 98, -408, 148, -296, 319, 344, 311, 510, 286),
+ExtResource("35"): PackedVector2Array(-232, -280, 226, -282, -521, -94, 535, -70, -116, -18, 116, -18, -110, 180, 110, 166, -531, 352, 232, 355),
+ExtResource("36"): PackedVector2Array(-447, -301, 448, -292, -132, -195, 138, -179, -502, 174, 514, 155, -47, 184, 53, 128, -149, 304, 468, 352, -480, 354, 147, 368)
+})
 music = ExtResource("34")

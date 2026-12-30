@@ -15,6 +15,6 @@ extends Resource
 ## Out of reach of the portal, so mashing a button on arrival cannot start a run.
 @export var spawn_point: Vector2 = Vector2(0, 66)
 @export var ground_texture: Texture2D
-@export var decor: Array[Texture2D] = []
-@export var decor_count: int = 60
+## Bottom-centre anchors for non-blocking street furniture.
+@export var decor: Dictionary[Texture2D, PackedVector2Array] = {}
 @export var music: AudioStream
