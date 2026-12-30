@@ -10,7 +10,7 @@ const MIN_INTERVAL := 0.045  # seconds between two plays of the same id
 var _streams: Dictionary = {}     # StringName -> AudioStream or null
 var _last_played: Dictionary = {} # StringName -> msec
 var _voices: Array[AudioStreamPlayer] = []
-var _next_voice: int = 0
+var _voice_ends: PackedInt64Array = []  # msec at which each voice falls silent
 var _music: AudioStreamPlayer
 
 
@@ -20,6 +20,7 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_voices.append(p)
+		_voice_ends.append(0)
 	_music = AudioStreamPlayer.new()
 	add_child(_music)
 	_music.finished.connect(func() -> void:
@@ -40,16 +41,29 @@ func play(id: StringName, volume_db: float = 0.0, pitch_variance: float = 0.08) 
 	var now := Time.get_ticks_msec()
 	if now - int(_last_played.get(id, -1000)) < int(MIN_INTERVAL * 1000.0):
 		return
-	var stream := _get_stream(id)
+	var stream := get_stream(id)
 	if stream == null:
 		return
 	_last_played[id] = now
-	var voice := _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % VOICES
+	var index := _pick_voice(now)
+	var voice := _voices[index]
 	voice.stream = stream
 	voice.volume_db = volume_db
 	voice.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance)
 	voice.play()
+	_voice_ends[index] = now + int(stream.get_length() * 1000.0 / voice.pitch_scale)
+
+
+## An idle voice if there is one, otherwise the one closest to finishing. Combat
+## blips therefore only ever cut off other blips, never a jingle or boss sting.
+func _pick_voice(now: int) -> int:
+	var best := 0
+	for i in VOICES:
+		if _voice_ends[i] <= now:
+			return i
+		if _voice_ends[i] < _voice_ends[best]:
+			best = i
+	return best
 
 
 func play_music(stream: AudioStream) -> void:
@@ -67,7 +81,8 @@ func stop_music() -> void:
 	_music.stream = null
 
 
-func _get_stream(id: StringName) -> AudioStream:
+## The sound for a hook id, or null if there is no file for it.
+func get_stream(id: StringName) -> AudioStream:
 	if not _streams.has(id):
 		var found: AudioStream = null
 		for ext: String in [".wav", ".ogg"]:

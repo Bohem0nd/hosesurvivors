@@ -33,6 +33,10 @@
 - Touch tests (`tests/unit/test_touch.gd`) and a `--touch` flag for the screenshot tool.
 
 ### Fixed
+- Sound effects no longer get cut off in busy fights: jingles, boss stings and pickups used to
+  lose their voice to rapid hit and death blips.
+- The hose hiss now lasts exactly as long as the spray instead of stopping partway.
+- The Slayer's weapons have shot and hit sounds.
 - Phones held upright could get stuck on the "rotate your device" screen, for example
   Samsung phones with auto-rotate switched off. Tapping it now asks the browser for
   fullscreen landscape (works on Android even with rotation locked) and otherwise lets

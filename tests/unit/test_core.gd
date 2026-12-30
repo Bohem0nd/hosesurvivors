@@ -97,3 +97,31 @@ func test_health_component() -> void:
 	check(died[0] and h.is_dead(), "dies at zero")
 	check_near(h.heal(10.0), 0.0, "no healing the dead")
 	h.free()
+
+
+func test_combat_blips_do_not_cut_off_jingles() -> void:
+	AudioManager.play(&"boss_intro")
+	var intro := AudioManager.get_stream(&"boss_intro")
+	var voice: AudioStreamPlayer = null
+	for v in AudioManager._voices:
+		if v.stream == intro:
+			voice = v
+	check(voice != null, "boss intro got a voice")
+	# Heavy combat for 0.8 s of the 1.6 s intro.
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 800:
+		for id: StringName in [&"water_hit", &"enemy_death", &"xp_pickup", &"coin_pickup"]:
+			AudioManager.play(id)
+		await tree.create_timer(0.02, true, false, true).timeout
+	check(voice != null and voice.stream == intro, "boss intro kept its voice")
+
+
+func test_every_sound_hook_has_a_file() -> void:
+	var stage: StageData = load("res://resources/stages/dry_wastelands.tres")
+	for event in stage.events:
+		if event.sfx != &"":
+			check(AudioManager.get_stream(event.sfx) != null, "event sound %s" % event.sfx)
+	for id: String in ["holy_hose", "hose_of_judgment", "break_shot", "inferno"]:
+		var weapon: WeaponData = load("res://resources/weapons/%s.tres" % id)
+		check(AudioManager.get_stream(weapon.fire_sfx) != null, "%s fire sound" % id)
+		check(AudioManager.get_stream(weapon.projectile.hit_sfx) != null, "%s hit sound" % id)

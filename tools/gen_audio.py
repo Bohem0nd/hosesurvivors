@@ -76,8 +76,28 @@ def scale(s, k):
     return [x * k for x in s]
 
 
+def hose_spray(dur=2.6):
+    """Steady pressurised hiss. The weapon fades it out when the burst ends, so it
+    only has to outlast the longest burst (Hose of Judgment, 1.8 s)."""
+    rng = random.Random(2)
+    out, bright, body, body2 = [], 0.0, 0.0, 0.0
+    for i in range(int(dur * RATE)):
+        t = i / RATE
+        n = rng.uniform(-1, 1)
+        bright += 0.55 * (n - bright)
+        body += 0.12 * (n - body)
+        body2 += 0.12 * (body - body2)
+        flutter = 1.0 + 0.12 * math.sin(t * 71) + 0.08 * math.sin(t * 113)
+        splash = 1.0 + 0.5 * math.exp(-t * 14)  # valve opening
+        env = min(1.0, t / 0.02, (dur - t) / 0.1)
+        out.append(((bright - body) * 0.7 + body2 * 1.6) * flutter * splash * env)
+    return out
+
+
 def gen_sfx():
-    write("sfx/hose_spray.wav", noise(0.45, 0.75, 0.35, 0.8, 0.03), 0.5)
+    write("sfx/hose_spray.wav", hose_spray(), 0.5)
+    for _ in range(int(0.45 * RATE)):
+        rnd.random()  # keeps the noise in the sounds below identical to earlier versions
     write("sfx/water_hit.wav", mix(noise(0.07, 0.6, 0.15, 2.0), scale(tone(0.07, 520, 180, tri), 0.5)), 0.5)
     write("sfx/enemy_death.wav", mix(noise(0.14, 0.4, 0.05, 1.5), scale(tone(0.14, 300, 70), 0.5)), 0.6)
     write("sfx/xp_pickup.wav", tone(0.07, 880, 1320, tri, decay_pow=1.0), 0.45)
@@ -143,6 +163,13 @@ def gen_music():
     write("music/wasteland_loop.wav", out, 0.6)
 
 
+def gen_slayer_sfx():
+    write("sfx/cue_shot.wav", mix(tone(0.12, 900, 260, tri, 0.001, 4.0), scale(noise(0.12, 0.9, 0.2, 5.0, 0.001), 0.8),
+                                  scale(tone(0.12, 170, 90, tri, 0.001, 2.0), 0.6)), 0.6)
+    write("sfx/ball_hit.wav", mix(tone(0.06, 2100, 1700, tri, 0.001, 3.0), scale(noise(0.06, 0.9, 0.4, 6.0, 0.001), 0.5)), 0.5)
+
+
 if __name__ == "__main__":
     gen_sfx()
     gen_music()
+    gen_slayer_sfx()  # last, so the shared noise source leaves the other files unchanged

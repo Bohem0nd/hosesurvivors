@@ -15,6 +15,8 @@ extends Weapon
 const CLOSE_MUZZLE := 14.0
 const CLOSE_RANGE := 30.0
 const RETARGET_TIME := 0.12
+const HISS_VOLUME_DB := -7.0
+const HISS_FADE_TIME := 0.18
 
 var _aim: float = 0.0
 var _burst_left: float = 0.0
@@ -25,9 +27,16 @@ var _target: Enemy
 var _spray_t: float = 0.0
 
 var _nozzle: Sprite2D
+var _hiss: AudioStreamPlayer
+var _hiss_fade: Tween
 
 
 func _on_setup() -> void:
+	# The spray has its own player: it must last exactly as long as the burst and
+	# go quiet with the weapon when the game pauses.
+	_hiss = AudioStreamPlayer.new()
+	_hiss.stream = AudioManager.get_stream(data.fire_sfx)
+	add_child(_hiss)
 	if player.holds_hose():
 		return   # the character sprite already shows hose, nozzle and tank
 	_nozzle = Sprite2D.new()
@@ -35,6 +44,12 @@ func _on_setup() -> void:
 	_nozzle.offset = Vector2(6.0, 0.0)
 	_nozzle.z_index = 1
 	add_child(_nozzle)
+
+
+func set_active(on: bool) -> void:
+	super(on)
+	if not on:
+		_stop_hiss()
 
 
 func _process(delta: float) -> void:
@@ -54,7 +69,7 @@ func _process(delta: float) -> void:
 		if _cooldown_left <= 0.0 and _target != null:
 			_burst_left = get_duration()
 			_spray_t = 0.0
-			AudioManager.play(data.fire_sfx, -5.0)
+			_start_hiss()
 			var shake: float = data.params.get("shake", 0.0)
 			if shake > 0.0:
 				ctx.camera.shake(shake)
@@ -83,6 +98,21 @@ func _spray(delta: float, origin: Vector2) -> void:
 		_emit(origin, _aim + sweep)
 	if _burst_left <= 0.0:
 		_cooldown_left = get_cooldown()
+		_stop_hiss()
+
+
+func _start_hiss() -> void:
+	if _hiss_fade != null:
+		_hiss_fade.kill()
+	_hiss.volume_db = HISS_VOLUME_DB
+	_hiss.pitch_scale = randf_range(0.94, 1.06)
+	_hiss.play()
+
+
+func _stop_hiss() -> void:
+	_hiss_fade = create_tween()
+	_hiss_fade.tween_property(_hiss, "volume_db", -50.0, HISS_FADE_TIME)
+	_hiss_fade.tween_callback(_hiss.stop)
 
 
 func _emit(origin: Vector2, aim: float) -> void:

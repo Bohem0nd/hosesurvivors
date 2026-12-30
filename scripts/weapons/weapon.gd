@@ -30,6 +30,11 @@ func _on_setup() -> void:
 	pass
 
 
+## Turned off when the player dies.
+func set_active(on: bool) -> void:
+	set_process(on)
+
+
 func level_up() -> void:
 	if level >= data.max_level:
 		return

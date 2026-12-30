@@ -15,6 +15,7 @@ spin = 4.0
 ricochet = true
 flaming = true
 hit_color = Color(1, 0.65, 0.15, 1)
+hit_sfx = &"ball_hit"
 
 [resource]
 script = ExtResource("0")
@@ -26,6 +27,7 @@ behavior = ExtResource("2")
 projectile = SubResource("Ball")
 damage = 50.0
 cooldown = 0.44
+fire_sfx = &"cue_shot"
 projectile_count = 4
 attack_range = 365.0
 duration = 6.0

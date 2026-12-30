@@ -205,3 +205,18 @@ func test_slayer_bank_and_evolution() -> void:
 	var evolved := ctx.player.weapons.evolve(cue.data.id)
 	check(evolved.data.projectile.flaming and evolved.data.projectile.ricochet, "flaming banks")
 	await free_game(game)
+
+
+func test_hose_hiss_lasts_as_long_as_the_burst() -> void:
+	var game := make_game()
+	var hose := game.ctx.player.weapons.get_child(0) as HoseWeapon
+	hose.set_process(false)
+	for id: String in ["holy_hose", "hose_of_judgment"]:
+		var weapon: WeaponData = load("res://resources/weapons/%s.tres" % id)
+		check(AudioManager.get_stream(weapon.fire_sfx).get_length() > weapon.duration * 1.4, "%s hiss outlasts burst" % id)
+	hose._start_hiss()
+	check(hose._hiss.playing, "hiss plays while spraying")
+	game.ctx.player.weapons.set_active(false)
+	await tree.create_timer(HoseWeapon.HISS_FADE_TIME + 0.2).timeout
+	check(not hose._hiss.playing, "hiss stops when the weapon does")
+	await free_game(game)

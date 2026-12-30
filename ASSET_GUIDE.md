@@ -121,7 +121,9 @@ Missing files are skipped silently, so hooks can be added before sounds exist.
 
 | Hook id | Trigger | Direction for final sound |
 |---|---|---|
-| `hose_spray` | Hose burst starts | Pressurised hiss with body, ~0.4 s |
+| `hose_spray` | Hose burst; faded out when the burst ends | Steady pressurised hiss with body, at least 2.5 s |
+| `cue_shot` | The Slayer strikes a ball | Sharp cue crack |
+| `ball_hit` | 8-ball hits enemy (throttled) | Hard billiard clack |
 | `water_hit` | Droplet hits enemy (throttled) | Short wet slap, pitch-varied |
 | `enemy_death` | Enemy dies | Dry crumble / pop |
 | `xp_pickup` | XP collected | Tiny rising blip |

@@ -23,6 +23,7 @@ func _process(delta: float) -> void:
 	if target == null or cooldown > 0:
 		return
 	cooldown = get_cooldown()
+	AudioManager.play(data.fire_sfx, -5.0)
 	var count := get_projectile_count()
 	var reach := minf(18, player.position.distance_to(target.position))
 	for i in count:

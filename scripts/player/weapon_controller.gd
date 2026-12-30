@@ -53,4 +53,4 @@ func evolve(id: StringName) -> Weapon:
 
 func set_active(on: bool) -> void:
 	for weapon in weapons:
-		weapon.set_process(on)
+		weapon.set_active(on)
