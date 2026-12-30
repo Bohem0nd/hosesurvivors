@@ -8,13 +8,13 @@
 script = ExtResource("1")
 stat = &"regen"
 mode = 0
-amount = 0.6
+amount = 0.4
 
 [resource]
 script = ExtResource("0")
 id = &"hydration_nation"
 display_name = "Hydration Nation"
-description = "Regenerate +0.6 health per second."
+description = "Regenerate +0.4 health per second."
 icon = ExtResource("2")
 max_level = 5
 weight = 0.9

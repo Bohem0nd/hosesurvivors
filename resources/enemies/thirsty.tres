@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("2")
 trigger_radius = 95.0
-speed_multiplier = 2.5
+speed_multiplier = 2.25
 ramp_time = 0.5
 
 [resource]

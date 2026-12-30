@@ -1,10 +1,11 @@
 class_name SpawnDirector
 extends Node
 ## Turns StageData (waves + scripted events + final boss) into enemy spawns,
-## and ramps enemy health/damage over time.
+## and ramps enemy health/damage/speed over time.
 
 const SPAWN_MARGIN := 24.0
-const BOSS_PHASE_INTERVAL_SCALE := 2.5
+## Thin the horde for the boss, or it soaks up every droplet and the fight stalls.
+const BOSS_PHASE_INTERVAL_SCALE := 5.0
 
 var ctx: GameContext
 var stage: StageData
@@ -29,8 +30,10 @@ func _process(delta: float) -> void:
 		return
 	var t := RunState.time
 	var minutes := t / 60.0
-	ctx.enemies.health_scale = 1.0 + stage.health_scale_per_minute * minutes
+	ctx.enemies.health_scale = 1.0 + stage.health_scale_per_minute * minutes \
+			+ stage.health_scale_per_minute_squared * minutes * minutes
 	ctx.enemies.damage_scale = 1.0 + stage.damage_scale_per_minute * minutes
+	ctx.enemies.speed_scale = 1.0 + stage.speed_scale_per_minute * minutes
 
 	while _next_event < _events.size() and _events[_next_event].time <= t:
 		_run_event(_events[_next_event])
@@ -87,6 +90,7 @@ func _spawn_boss() -> void:
 	Events.announcement.emit(stage.boss_announcement, stage.boss_subtitle, true)
 	AudioManager.play(&"boss_intro")
 	ctx.camera.shake(5.0)
+	ctx.enemies.clear_normals()
 	ctx.enemies.spawn(stage.final_boss, ctx.player.position + Vector2(0.0, -(_view_half().y + 40.0)))
 
 

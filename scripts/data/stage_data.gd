@@ -23,4 +23,7 @@ extends Resource
 @export var boss_announcement: String
 @export var boss_subtitle: String
 @export var health_scale_per_minute: float = 0.15
+## Extra health growth that barely shows early and bites late, when builds snowball.
+@export var health_scale_per_minute_squared: float = 0.0
 @export var damage_scale_per_minute: float = 0.05
+@export var speed_scale_per_minute: float = 0.0

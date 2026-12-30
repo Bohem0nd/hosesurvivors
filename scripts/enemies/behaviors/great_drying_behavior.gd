@@ -13,10 +13,10 @@ const TelegraphScript := preload("res://scripts/effects/telegraph_zone.gd")
 @export var zone_count: int = 4
 @export var zone_radius: float = 30.0
 @export var zone_delay: float = 1.0
-@export var zone_damage: float = 22.0
+@export var zone_damage: float = 28.0
 @export var nova_count: int = 16
 @export var nova_windup: float = 0.7
-@export var nova_damage: float = 14.0
+@export var nova_damage: float = 18.0
 @export var nova_projectile: ProjectileConfig
 @export var summon: EnemyData
 @export var summon_count: int = 8

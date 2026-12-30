@@ -8,13 +8,13 @@
 script = ExtResource("1")
 stat = &"attack_speed"
 mode = 1
-amount = 0.15
+amount = 0.1
 
 [resource]
 script = ExtResource("0")
 id = &"mandatory_overtime"
 display_name = "Mandatory Overtime"
-description = "+15% attack speed. Nobody asked if you wanted to."
+description = "+10% attack speed. Nobody asked if you wanted to."
 icon = ExtResource("2")
 max_level = 5
 weight = 1.0
