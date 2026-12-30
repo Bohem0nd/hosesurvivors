@@ -32,7 +32,7 @@ scripts/
   components/  HealthComponent
   player/      Player, WeaponController, PassiveAbility, passives/
   weapons/     Weapon (base), HoseWeapon
-  enemies/     Enemy, EnemyManager, SpawnDirector, behaviors/
+  enemies/     Enemy, EnemyAtlas, EnemyManager, SpawnDirector, behaviors/
   projectiles/ Projectile, ProjectileManager
   pickups/     Pickup, PickupManager
   progression/ UpgradeSystem, UpgradeOffer
@@ -74,7 +74,7 @@ Game (Node2D, scripts/game/game.gd)
 ├─ PickupManager     z  -3       pooled Pickup sprites
 ├─ Entities (y-sorted)
 │   ├─ Player ── HealthComponent, WeaponController ── Weapon…, PassiveAbility
-│   ├─ EnemyManager (y-sorted) ── pooled Enemy sprites
+│   ├─ EnemyManager (y-sorted) ── pooled Enemy nodes
 │   └─ stage props
 ├─ ProjectileManager z   2       pooled Projectile sprites (both teams)
 ├─ ParticleField     z   3
@@ -114,7 +114,7 @@ behavior used by two data files (Holy Hose and Hose of Judgment).
 **Enemies** — `EnemyData` + an `EnemyBehavior` resource
 (`ChaseBehavior`, `AccelerateNearBehavior`, `WobbleBehavior`,
 `GreatDryingBehavior`). Behaviors are shared instances; per-enemy state lives in
-`enemy.state`. Shields, elite health bars, hit flash (shared shader material) and
+`enemy.state`. Shields, elite health bars, hit flash (white silhouettes in `EnemyAtlas`) and
 batched damage numbers are generic features driven by data.
 
 **Spawning** — `StageData` lists `SpawnWave`s (interval/batch interpolated over a
@@ -129,8 +129,9 @@ and pads with fallback consumables. `apply()` routes to weapons or the `StatBloc
 **Passives** — `PassiveAbility` node subclass configured by
 `CharacterData.passive_params`; exposes `get_status_text()` for the HUD.
 
-**Effects** — `ParticleField`, `RingField` and `DamageNumbers` each draw everything
-in a single `_draw` from packed arrays with hard caps.
+**Effects** — `ParticleField`, `RingField` and `DamageNumbers` are one node each, with
+hard caps. Rings and puddles are quads shaped by `ring.gdshader`; a damage number is
+drawn once and then only moved and faded.
 
 **UI** — code-built Controls sharing `UiTheme.theme`. Note: Godot themes do not
 propagate through `CanvasLayer`, so each layer's root Control assigns the theme.
@@ -152,21 +153,38 @@ Panels extend `TownPanel` and pause the tree. To extend it:
 
 ## 6. Performance
 
+The target is the browser build: single-threaded WebAssembly, where GDScript runs
+two to three times slower than natively and every draw call is expensive.
+
 | Technique | Where |
 |---|---|
 | One update loop per entity type instead of per-node scripts | `EnemyManager`, `ProjectileManager`, `PickupManager` |
-| Object pooling (no allocation after warm-up) | `ObjectPool`; enemies, projectiles, pickups, stage props |
-| Uniform spatial hash, rebuilt once per frame | `SpatialGrid` — hits, targeting, separation |
+| Hot per-enemy state in packed arrays parallel to `active` | `EnemyManager`; an `Enemy` object is only touched for writes and rare cases |
+| Work only for those that need it | Timers run for recently hit enemies only; walk frames refresh every 4th frame; idle pickups are checked in rotation |
+| Object pooling, prewarmed to the stage's enemy cap | `ObjectPool`; enemies, projectiles, pickups, stage props |
+| Flat spatial grid (linked lists in packed arrays), rebuilt once per frame | `SpatialGrid` — hits, targeting, separation |
 | No physics bodies/areas at all | Circle tests against the grid |
 | Bounded neighbour checks for separation | 5 per enemy, same cell only |
-| Hard caps | 350 enemies (per stage), 900 projectiles, 700 particles, 350 XP pickups (overflow merges), 70 damage numbers |
+| Hard caps | 450 enemies (per stage), 900 projectiles, 700 particles, 350 XP pickups (overflow merges), 70 damage numbers, 90 rings/puddles |
 | Batched damage numbers | Hits within 0.18 s on one enemy merge into one number |
-| Shared hit-flash material | Only flashing sprites break batching |
+| Enemies batch into a few draw calls | `EnemyAtlas` packs sheets, flash silhouettes and shadow into one texture at load |
 
-**Measured** (headless, `tests/sim_run`, includes all game logic but no rendering):
-≈0.8–1.1 ms average per frame over a full run peaking at 290–350 simultaneous
-enemies. GPU-side performance on real hardware still has to be profiled; the
-software renderer in CI is not representative.
+**Keeping draw calls low.** The renderer merges consecutive sprites only while they share a
+texture and material. So: no per-enemy `material`, draw enemy art through the atlas, and
+avoid `draw_arc`, `draw_circle` and `draw_colored_polygon` for anything numerous — each
+call uploads a new mesh and is a draw call of its own.
+
+**Measured** with `tests/bench` in the exported web build (headless Chromium, software
+WebGL, evolved hose, effects near their caps). Milliseconds of main-thread time per frame;
+60 fps allows 16.7:
+
+| Enemies | Before | After | Draw calls before | After |
+|---|---|---|---|---|
+| 450 (stage cap) | 17–18 | 6.7 | ~580 | ~60 |
+| 1000 | 31–33 | 9–10 | ~1240 | ~67 |
+
+Use these to compare builds, not as frame rates: they exclude the GPU's own time, and real
+machines differ.
 
 ## 7. Testing
 
@@ -176,13 +194,19 @@ software renderer in CI is not representative.
 | `godot --headless --fixed-fps 60 res://tests/run_tests.tscn` | Unit/integration tests (Hosetown, touch, stats, grid, pool, health, XP curve, offers, evolution, damage, shields, pierce, pickups, armor/death, stage data) |
 | `godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- --god` | A bot plays the full 10 minutes, kills the boss, reaches the victory screen |
 | `… sim_run.tscn -- --bot=idle --then-restart` | Defeat flow, then restart into a second run |
+| `godot --headless --fixed-fps 60 res://tests/bench.tscn -- --effects` | Frame cost at 150, 450 and 1000 enemies (script only when headless) |
 | `xvfb-run -a godot … res://tests/screenshot.tscn -- --scene=… --at=…` | Screenshots for visual review |
+
+To benchmark the web build, export a scratch copy of the project with `tests/bench.tscn` as
+the main scene, `tests/*` removed from the preset's `exclude_filter`, and
+`"args":["--fixed-fps","60","--","--effects"]` in the exported `index.html`. Results are
+printed to the browser console.
 
 ## 8. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
-| GDScript CPU cost with 500+ enemies and many weapons | Manager loops + grid already in place; next steps if profiling demands: stagger behavior updates, move hot loops to `MultiMeshInstance2D` rendering or a GDExtension |
+| GDScript CPU cost with 500+ enemies and many weapons | Packed-array loop, flat grid and atlas batching keep 1000 enemies within a 60 fps budget in the browser benchmark; next steps if needed: run separation on alternate frames, or move the loop to a GDExtension |
 | Balance cannot be verified by bots | Bots only prove completability; human playtests are a Phase 1 follow-up |
 | Placeholder art sets the wrong expectations | All placeholders are generated and clearly labelled; specs in `ASSET_GUIDE.md` |
 | Code-built UI is harder for non-programmers to restyle | Styles are centralised in `UiTheme`; screens can be migrated to `.tscn` when a UI artist joins |

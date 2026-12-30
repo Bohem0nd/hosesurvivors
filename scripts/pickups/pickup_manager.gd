@@ -2,6 +2,8 @@ class_name PickupManager
 extends Node2D
 ## XP droplets, coins, healing cans, magnets and supply crates.
 ## Pickups idle until the player's pickup radius touches them, then home in.
+## Only the ones in motion are updated every frame; the hundreds lying around are
+## checked against the player in rotation.
 
 const TEX_XP_SMALL := preload("res://assets/sprites/pickups/xp_small.png")
 const TEX_XP_MEDIUM := preload("res://assets/sprites/pickups/xp_medium.png")
@@ -16,16 +18,22 @@ const COLLECT_DISTANCE := 7.0
 const HEAL_DROP_CHANCE := 0.006
 const MAGNET_DROP_CHANCE := 0.0015
 const HEAL_AMOUNT := 25.0
+const PICKUP_DELAY := 0.15
+## Each idle pickup is checked once in this many frames (Jon walks ~1.5 px per frame).
+const IDLE_STAGGER := 4
 
 var ctx: GameContext
 var active: Array[Pickup] = []
+var _moving: Array[Pickup] = []
+var _clock: float = 0.0
+var _frame: int = 0
 var _pool: ObjectPool
 var _xp_count: int = 0
 ## XP that could not get its own pickup (cap reached); folded into the next drop.
 var _overflow_xp: float = 0.0
 
 
-func setup(p_ctx: GameContext, prewarm: int = 150) -> void:
+func setup(p_ctx: GameContext, prewarm: int = MAX_XP_PICKUPS) -> void:
 	ctx = p_ctx
 	_pool = ObjectPool.new(self, func() -> Node: return Pickup.new(), prewarm)
 
@@ -62,12 +70,15 @@ func spawn(kind: Pickup.Kind, pos: Vector2, value: float, scatter: float = 0.0) 
 	p.value = value
 	p.attracted = false
 	p.speed = 0.0
-	p.age = 0.0
+	p.ready_at = _clock + PICKUP_DELAY
 	p.position = pos
 	p.scatter = Vector2.from_angle(randf() * TAU) * randf_range(scatter * 0.5, scatter) * 4.0
 	p.texture = _texture_for(kind, value)
 	p.index = active.size()
 	active.append(p)
+	p.moving = false
+	if p.scatter != Vector2.ZERO:
+		_set_moving(p)
 
 
 func _texture_for(kind: Pickup.Kind, value: float) -> Texture2D:
@@ -90,6 +101,13 @@ func attract_all() -> void:
 	for p in active:
 		if p.kind == Pickup.Kind.XP or p.kind == Pickup.Kind.COIN:
 			p.attracted = true
+			_set_moving(p)
+
+
+func _set_moving(p: Pickup) -> void:
+	if not p.moving:
+		p.moving = true
+		_moving.append(p)
 
 
 func _process(delta: float) -> void:
@@ -99,27 +117,37 @@ func _process(delta: float) -> void:
 	var target := player.position
 	var radius := player.stats.get_stat(Stats.PICKUP_RADIUS)
 	var radius2 := radius * radius
-	var i := active.size() - 1
-	while i >= 0:
+	_clock += delta
+	_frame += 1
+	for i in range(_frame % IDLE_STAGGER, active.size(), IDLE_STAGGER):
 		var p := active[i]
-		i -= 1
-		p.age += delta
+		if not p.attracted and p.position.distance_squared_to(target) < radius2 and _clock > p.ready_at:
+			p.attracted = true
+			p.speed = -60.0  # brief recoil before it rushes in
+			_set_moving(p)
+
+	# Backwards, because a finished pickup is replaced by the last one. Collecting a
+	# magnet appends to the list meanwhile, which is fine: those join in next frame.
+	for i in range(_moving.size() - 1, -1, -1):
+		var p := _moving[i]
 		if p.scatter != Vector2.ZERO:
 			p.position += p.scatter * delta
 			p.scatter *= maxf(0.0, 1.0 - 8.0 * delta)
 			if p.scatter.length_squared() < 4.0:
 				p.scatter = Vector2.ZERO
-		var d2 := p.position.distance_squared_to(target)
-		if not p.attracted:
-			if d2 < radius2 and p.age > 0.15:
-				p.attracted = true
-				p.speed = -60.0  # brief recoil before it rushes in
-			continue
-		p.speed = minf(p.speed + 700.0 * delta, 420.0)
-		p.position = p.position.move_toward(target, p.speed * delta) if p.speed > 0.0 \
-				else p.position - (target - p.position).normalized() * -p.speed * delta
-		if d2 < COLLECT_DISTANCE * COLLECT_DISTANCE:
+		if p.attracted:
+			var d2 := p.position.distance_squared_to(target)
+			p.speed = minf(p.speed + 700.0 * delta, 420.0)
+			p.position = p.position.move_toward(target, p.speed * delta) if p.speed > 0.0 \
+					else p.position - (target - p.position).normalized() * -p.speed * delta
+			if d2 >= COLLECT_DISTANCE * COLLECT_DISTANCE:
+				continue
 			_collect(p)
+		elif p.scatter != Vector2.ZERO:
+			continue
+		p.moving = false
+		_moving[i] = _moving[_moving.size() - 1]
+		_moving.pop_back()
 
 
 func _collect(p: Pickup) -> void:

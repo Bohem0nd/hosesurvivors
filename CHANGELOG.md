@@ -32,7 +32,14 @@
     bounce, text selection or long-press menus.
 - Touch tests (`tests/unit/test_touch.gd`) and a `--touch` flag for the screenshot tool.
 
+- Stress benchmark (`tests/bench.tscn`) that times frames with up to 1000 enemies, also in the web build.
+
 ### Changed
+- **Much smoother with big hordes**, above all in the browser: a frame with 450 enemies costs
+  about 60% less, and 1000 enemies now cost less than 450 did before. Enemies share one
+  texture so they draw in a few batches, the enemy loop and spatial grid use packed arrays,
+  and rings, puddles and damage numbers no longer rebuild their geometry every frame.
+  Combat rules are unchanged. An elite's health bar and shield no longer turn white when hit.
 - **Difficulty pass:** a careful player could finish a run without being hit.
   - Enemies now speed up over the run (+3.5%/min), and late enemies have up to 36% more health.
     Contact damage grows slightly faster. Boss zones hit for 28 (was 22), novas for 18 (was 14).

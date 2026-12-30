@@ -51,6 +51,42 @@ func test_shield_absorbs_then_breaks() -> void:
 	await free_game(game)
 
 
+## Killing swaps the last enemy into the free slot; its state has to move with it.
+func test_horde_bookkeeping_survives_kills_and_respawns() -> void:
+	var game := make_game()
+	var ctx := game.ctx
+	game.director.set_process(false)
+	ctx.player.weapons.set_active(false)
+	var types: Array[EnemyData] = [load(DRY_ONE), load(BUREAUCRAT),
+			load("res://resources/enemies/thirsty.tres"), load("res://resources/enemies/corrupted_meme.tres")]
+	# Away from the loot: a level-up or crate screen would pause the game.
+	ctx.player.position = Vector2(0, 500)
+	seed(9)
+	for frame in 60:
+		for i in 5:
+			ctx.enemies.spawn(types.pick_random(), Vector2(randf_range(-250, 250), randf_range(-150, 150)))
+		await tree.process_frame
+		for i in 4:
+			ctx.enemies.damage(ctx.enemies.active.pick_random(), 5000.0 if i < 3 else 1.0, Vector2(20, 0))
+	var m := ctx.enemies
+	check_eq(m.count(), 60 * 5 - RunState.kills, "every enemy accounted for")
+	for list: Variant in [m._positions, m._knock, m._radii, m._chase_speed]:
+		check_eq(list.size(), m.count(), "parallel array length")
+	for i in m.count():
+		var enemy := m.active[i]
+		var straight := enemy.data.behavior is ChaseBehavior
+		check(enemy.index == i and enemy.alive and enemy.visible, "slot %d" % i)
+		check(m._positions[i] == enemy.position and is_equal_approx(m._radii[i], enemy.radius), "body %d" % i)
+		check_near(m._chase_speed[i], enemy.speed if straight else -1.0, "speed %d" % i, 0.001)
+	check(not tree.paused, "still running")
+	for i in 280:   # longer than a shield takes to regenerate
+		await tree.process_frame
+	check(m._timed.is_empty(), "timers wind down")
+	for enemy in m.active:
+		check(not enemy._flash, "hit flash ends")
+	await free_game(game)
+
+
 func test_projectile_hits_and_pierces() -> void:
 	var game := make_game()
 	var ctx := game.ctx
@@ -77,6 +113,24 @@ func test_xp_pickup_is_collected() -> void:
 		await tree.process_frame
 	check_eq(ctx.pickups.active.size(), 0, "pickup collected")
 	check_eq(RunState.xp, xp_before + 1, "xp granted")
+	await free_game(game)
+
+
+func test_magnet_pulls_in_distant_xp() -> void:
+	var game := make_game()
+	var ctx := game.ctx
+	game.director.set_process(false)
+	for i in 40:
+		ctx.pickups.spawn(Pickup.Kind.COIN, Vector2.from_angle(i) * 200.0, 1.0, 10.0 if i % 2 == 0 else 0.0)
+	for i in 30:
+		await tree.process_frame
+	check_eq(ctx.pickups.active.size(), 40, "out of reach")
+	ctx.pickups.spawn(Pickup.Kind.MAGNET, ctx.player.position + Vector2(5, 0), 1.0)
+	for i in 120:
+		await tree.process_frame
+	check_eq(ctx.pickups.active.size(), 0, "everything collected")
+	check(ctx.pickups._moving.is_empty(), "nothing left in motion")
+	check_eq(RunState.coins, 40, "each coin counted once")
 	await free_game(game)
 
 

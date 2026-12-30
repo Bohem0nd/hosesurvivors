@@ -1,7 +1,8 @@
 class_name EnemyBehavior
 extends Resource
 ## Base movement/attack logic for an enemy archetype. One instance is shared by
-## every enemy using it, so per-enemy state must live in `enemy.state`.
+## every enemy using it, so per-enemy state must live in `enemy.state`
+## (or `enemy.state_value` when one number is enough).
 
 
 ## Called once when an enemy using this behavior spawns.

@@ -3,11 +3,18 @@ extends Node2D
 ## Owns every enemy: pooling, the per-frame update loop, the spatial grid,
 ## damage resolution and death rewards. One loop here replaces hundreds of
 ## per-node _process calls.
+##
+## Everything the movement loop reads for every enemy lives in packed arrays that
+## parallel `active` (same index). Touching an Enemy object costs several times more
+## than an array read, so the loop only does so for writes and rare cases.
 
 const CONTACT_COOLDOWN := 0.8
 const DESPAWN_DISTANCE := 620.0
 const RESPAWN_DISTANCE := 400.0
 const NUMBER_FLUSH_TIME := 0.18
+const MAX_NEIGHBOURS := 5
+## Walk frames and facing are refreshed for one enemy in this many per frame.
+const ANIM_STAGGER := 4
 
 var ctx: GameContext
 var active: Array[Enemy] = []
@@ -16,16 +23,35 @@ var grid := SpatialGrid.new(32.0)
 var health_scale: float = 1.0
 var damage_scale: float = 1.0
 var speed_scale: float = 1.0
+## Seconds of simulated time, for cooldowns and animation.
+var clock: float = 0.0
+
+var _positions := PackedVector2Array()
+var _knock := PackedVector2Array()
+var _radii := PackedFloat32Array()
+## Speed of enemies that walk straight at the player, or -1 to ask their behavior.
+var _chase_speed := PackedFloat32Array()
+## Enemies with a flash, damage number or shield timer running.
+var _timed: Array[Enemy] = []
+var _frame: int = 0
 
 var _pool: ObjectPool
 var _next_uid: int = 1
-var _query: Array[Enemy] = []
 
 
-func setup(p_ctx: GameContext, prewarm: int = 200) -> void:
+func setup(p_ctx: GameContext) -> void:
 	ctx = p_ctx
 	y_sort_enabled = true
-	_pool = ObjectPool.new(self, func() -> Node: return Enemy.new(), prewarm)
+	# Create nodes and pack textures while loading, not in the middle of a fight.
+	_pool = ObjectPool.new(self, func() -> Node: return Enemy.new(), ctx.stage.max_enemies)
+	var sheets: Array[Texture2D] = []
+	for wave in ctx.stage.waves:
+		sheets.append(wave.enemy.texture)
+	for event in ctx.stage.events:
+		sheets.append(event.enemy.texture)
+	if ctx.stage.final_boss != null:
+		sheets.append(ctx.stage.final_boss.texture)
+	Enemy.atlas().add(sheets)
 
 
 func spawn(data: EnemyData, pos: Vector2) -> Enemy:
@@ -38,6 +64,11 @@ func spawn(data: EnemyData, pos: Vector2) -> Enemy:
 			1.0 if is_boss else speed_scale)
 	enemy.index = active.size()
 	active.append(enemy)
+	_positions.append(pos)
+	_knock.append(Vector2.ZERO)
+	_radii.append(enemy.radius)
+	var straight := data.behavior == null or data.behavior is ChaseBehavior
+	_chase_speed.append(enemy.speed if straight else -1.0)
 	if data.behavior != null:
 		data.behavior.start(enemy, ctx)
 	if data.tier == EnemyData.Tier.BOSS:
@@ -59,6 +90,7 @@ func damage(enemy: Enemy, amount: float, knockback: Vector2 = Vector2.ZERO) -> b
 		return false
 	if enemy.shield > 0.0:
 		enemy.shield_t = enemy.data.shield_regen_delay
+		_run_timers(enemy)
 		enemy.shield -= amount
 		enemy.queue_redraw()
 		if enemy.shield > 0.0:
@@ -69,12 +101,13 @@ func damage(enemy: Enemy, amount: float, knockback: Vector2 = Vector2.ZERO) -> b
 	elif enemy.shield_max > 0.0:
 		enemy.shield_t = enemy.data.shield_regen_delay
 	enemy.hp -= amount
-	enemy.knock += knockback * (1.0 - enemy.data.knockback_resist)
+	_knock[enemy.index] += knockback * (1.0 - enemy.data.knockback_resist)
 	enemy.flash_t = 0.07
 	enemy.set_flash(true)
 	enemy.dmg_accum += amount
 	if enemy.dmg_accum_t <= 0.0:
 		enemy.dmg_accum_t = NUMBER_FLUSH_TIME
+	_run_timers(enemy)
 	if enemy.data.tier == EnemyData.Tier.ELITE:
 		enemy.queue_redraw()
 	if enemy.hp <= 0.0:
@@ -109,12 +142,23 @@ func _kill(enemy: Enemy) -> void:
 		Events.boss_defeated.emit(data)
 
 
+## Swap-removes the enemy from `active` and every array that parallels it.
 func _release(enemy: Enemy) -> void:
 	enemy.alive = false
-	var last: Enemy = active[active.size() - 1]
-	active[enemy.index] = last
-	last.index = enemy.index
-	active.pop_back()
+	var slot := enemy.index
+	var end := active.size() - 1
+	var last: Enemy = active[end]
+	active[slot] = last
+	last.index = slot
+	_positions[slot] = _positions[end]
+	_knock[slot] = _knock[end]
+	_radii[slot] = _radii[end]
+	_chase_speed[slot] = _chase_speed[end]
+	active.resize(end)
+	_positions.resize(end)
+	_knock.resize(end)
+	_radii.resize(end)
+	_chase_speed.resize(end)
 	enemy.index = -1
 	enemy.set_flash(false)
 	_pool.release(enemy)
@@ -138,66 +182,95 @@ func _process(delta: float) -> void:
 	# Keep the wrap-around ring just off-screen, however much of the world is visible.
 	var respawn_distance := maxf(RESPAWN_DISTANCE, Device.view_size().length() * 0.5 + 24.0)
 	var despawn_distance := maxf(DESPAWN_DISTANCE, respawn_distance + 160.0)
-	var n := active.size()
-	var i := 0
-	while i < n:
-		var enemy := active[i]
-		i += 1
-		var to_player := player_pos - enemy.position
+	clock += delta
+	_frame += 1
+	var damp := maxf(0.0, 1.0 - 7.0 * delta)
+	var push := minf(1.0, 8.0 * delta)
+	# Last frame's grid, for separation.
+	var cells := grid.head
+	var next := grid.next
+	var others := grid.positions
+	var other_radii := grid.radii
+
+	# Behaviors may spawn enemies meanwhile; those join in from the next frame.
+	for i in active.size():
+		var pos := _positions[i]
+		var radius := _radii[i]
+		var to_player := player_pos - pos
 		var dist := to_player.length()
 		var dir := to_player / dist if dist > 0.001 else Vector2.RIGHT
+		var enemy := active[i]
 
-		var vel := enemy.data.behavior.update(enemy, ctx, dir, dist, delta) \
-				if enemy.data.behavior != null else dir * enemy.speed
-		var pos := enemy.position + (vel + enemy.knock) * delta
-		enemy.knock *= maxf(0.0, 1.0 - 7.0 * delta)
+		var chase_speed := _chase_speed[i]
+		if chase_speed >= 0.0:
+			pos += dir * (chase_speed * delta)
+		else:
+			pos += enemy.data.behavior.update(enemy, ctx, dir, dist, delta) * delta
+		var knock := _knock[i]
+		if knock != Vector2.ZERO:
+			pos += knock * delta
+			knock *= damp
+			_knock[i] = knock if knock.length_squared() > 0.25 else Vector2.ZERO
 
-		# Soft separation against a few neighbours in the same cell (last frame's grid).
-		var bucket := grid.bucket_at(pos)
-		var checks := mini(bucket.size(), 5)
-		for j in checks:
-			var other := bucket[j]
-			if other == enemy:
-				continue
-			var diff := pos - other.position
-			var min_dist := enemy.radius + other.radius
+		# Soft separation against a few neighbours in the same cell.
+		var other := cells[grid.cell_index(pos)]
+		var checks := MAX_NEIGHBOURS
+		while other >= 0 and checks > 0:
+			checks -= 1
+			var diff := pos - others[other]
+			var min_dist := radius + other_radii[other]
 			var d2 := diff.length_squared()
-			if d2 < min_dist * min_dist and d2 > 0.0001:
+			if d2 < min_dist * min_dist and d2 > 0.0001 and grid.items[other] != enemy:
 				var d := sqrt(d2)
-				pos += diff / d * (min_dist - d) * minf(1.0, 8.0 * delta)
-		enemy.position = pos
-		if absf(dir.x) > 0.1:
-			enemy.flip_h = dir.x < 0.0
-
-		# Timers.
-		enemy.anim_t += delta * enemy.data.anim_fps
-		if enemy.hframes > 1:
-			enemy.frame = int(enemy.anim_t) % enemy.hframes
-		if enemy.flash_t > 0.0:
-			enemy.flash_t -= delta
-			if enemy.flash_t <= 0.0:
-				enemy.set_flash(false)
-		if enemy.dmg_accum_t > 0.0:
-			enemy.dmg_accum_t -= delta
-			if enemy.dmg_accum_t <= 0.0:
-				_flush_number(enemy)
-		if enemy.shield_max > 0.0 and enemy.shield < enemy.shield_max:
-			enemy.shield_t -= delta
-			if enemy.shield_t <= 0.0:
-				enemy.shield = enemy.shield_max
-				enemy.queue_redraw()
+				pos += diff * ((min_dist - d) / d * push)
+			other = next[other]
 
 		# Contact damage.
-		if enemy.attack_cd > 0.0:
-			enemy.attack_cd -= delta
-		elif dist < enemy.radius + player_radius and player.alive:
-			enemy.attack_cd = CONTACT_COOLDOWN
+		if dist < radius + player_radius and clock >= enemy.attack_ready and player.alive:
+			enemy.attack_ready = clock + CONTACT_COOLDOWN
 			player.take_damage(enemy.damage)
 
 		# Left far behind? Wrap back to the spawn ring instead of wasting a slot.
 		if dist > despawn_distance and enemy.data.tier != EnemyData.Tier.BOSS:
-			enemy.position = player_pos + Vector2.from_angle(randf() * TAU) * respawn_distance
+			pos = player_pos + Vector2.from_angle(randf() * TAU) * respawn_distance
 
-	grid.clear()
-	for enemy in active:
-		grid.insert(enemy)
+		_positions[i] = pos
+		enemy.set_position(pos)
+		if (i + _frame) % ANIM_STAGGER == 0:
+			enemy.animate(clock, dir.x)
+
+	_update_timers(delta)
+	grid.rebuild(player_pos, active, _positions, _radii)
+
+
+func _run_timers(enemy: Enemy) -> void:
+	if not enemy.timed:
+		enemy.timed = true
+		_timed.append(enemy)
+
+
+func _update_timers(delta: float) -> void:
+	for i in range(_timed.size() - 1, -1, -1):
+		var enemy := _timed[i]
+		var running := false
+		if enemy.alive:
+			if enemy.flash_t > 0.0:
+				enemy.flash_t -= delta
+				if enemy.flash_t <= 0.0:
+					enemy.set_flash(false)
+				running = true
+			if enemy.dmg_accum_t > 0.0:
+				enemy.dmg_accum_t -= delta
+				if enemy.dmg_accum_t <= 0.0:
+					_flush_number(enemy)
+				running = true
+			if enemy.shield < enemy.shield_max:
+				enemy.shield_t -= delta
+				if enemy.shield_t <= 0.0:
+					enemy.shield = enemy.shield_max
+					enemy.queue_redraw()
+				running = true
+		if not running:
+			enemy.timed = false
+			_timed[i] = _timed[_timed.size() - 1]
+			_timed.pop_back()
