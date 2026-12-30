@@ -46,7 +46,7 @@ appear in the portal as locked silhouettes and live in Hosetown once their house
 
 | Hero | Title | HP | Speed | Starting weapon | Passive | Identity |
 |---|---|---|---|---|---|---|
-| **Jon Hose** | The Original | 100 | 90 | The Holy Hose | **Pressure Builds** — +1% damage & knockback per 10 s survived (cap +60%) | Area control, water |
+| **Jon Hose** | The Original | 100 | 90 | The Holy Hose | **Pressure Builds** — +1% damage & knockback per 20 s survived (cap +30%) | Area control, water |
 | Ass Man | The Glute Guardian | 130 | 84 | Break Shot | Piercing 8-balls that rebound off the screen edges | **Inferno** — four fast, flaming 8-balls | – (max level only) | **Implemented** |
 | Cheek Clap | Glute Force — periodic push-back shockwaves | Close-range AoE, knockback |
 | The Crackler | The Electric Menace | 85 | 98 | Arc Discharge | Overcharged — successive hits extend chains | Chain lightning |
@@ -71,7 +71,7 @@ level **and** the required passive is owned.
 
 | Weapon | Pattern | Evolves into | Requires | Status |
 |---|---|---|---|---|
-| The Holy Hose | Sweeping bursts of piercing water droplets at the nearest enemy | **The Hose of Judgment** — sustained double torrent, pierces everything | Industrial Pressure | **Implemented** |
+| The Holy Hose | Sweeping bursts of piercing water droplets at the nearest enemy | **The Hose of Judgment** — sustained double torrent, deep pierce | Industrial Pressure | **Implemented** |
 | Cheek Clap | Circular shockwave | Glute Force Trauma — concentric shockwaves | TBD | Phase 2/3 |
 | Arc Discharge | Chain lightning | The Crackening — lightning storms | TBD | Phase 2/3 |
 | Seismic Step | Quake every few steps | The Final Footstep — fissures | TBD | Phase 2/3 |
@@ -90,9 +90,9 @@ level **and** the required passive is owned.
 | 4 | +40% burst length, +15% reach |
 | 5 | +1 pierce, +2 damage |
 | 6 | 20% faster recharge |
-| 7 | +3 damage, +30% knockback |
+| 7 | +2 damage, +20% knockback |
 | 8 | +1 jet |
-| EVO | Hose of Judgment: 2 jets, 13 dmg, pierces all, 1.8 s torrents |
+| EVO | Hose of Judgment: 2 jets, 10 dmg, pierce 7, 1.5 s torrents |
 
 ## 6. Upgrades
 
@@ -102,11 +102,11 @@ Limits: 6 weapons, 6 passives. Rarity tiers are modelled in data but unused so f
 
 | Passive | Effect per level | Max |
 |---|---|---|
-| Industrial Pressure | +20% water damage | 5 |
-| Mandatory Overtime | +15% attack speed | 5 |
+| Industrial Pressure | +12% water damage | 5 |
+| Mandatory Overtime | +10% attack speed | 5 |
 | Administrative Immunity | +10% damage resistance | 5 |
-| Inbox Zero | −8% cooldowns | 5 |
-| Hydration Nation | +0.6 HP/s | 5 |
+| Inbox Zero | −5% cooldowns | 5 |
+| Hydration Nation | +0.4 HP/s | 5 |
 | Council Approval | +1 projectile | 2 |
 | Unpaid Overtime | +15% XP | 5 |
 | The Hose Must Flow | +15% area and reach | 5 |
@@ -152,9 +152,13 @@ monuments on an endless scrolling plain.
 | 8:00 | **Middle Management** — two elites |
 | 8:20 | Extra Bureaucrats walk in until the boss arrives |
 | 9:00 | **Last Call** — encirclement by The Thirsty |
-| 10:00 | Boss: **The Great Drying**. Kill it to win. |
+| 10:00 | Boss: **The Great Drying**. Normal enemies are swept away, then return at a fifth of the rate. Kill it to win. |
 
-Enemy health grows +32%/min and damage +8%/min. Population cap: 450.
+Enemy health is `1 + 0.32m + 0.015m²` times base after `m` minutes (×5.7 at 10:00), damage
+grows +9%/min and speed +3.5%/min. Population cap: 450.
+
+**Fairness rule:** no normal enemy may outrun an unupgraded Jon in a straight line. One that
+does latches on and hits until he dies. Threat comes from being hemmed in.
 
 Future stages: The Council Chambers, Microsoft Teams Meeting Hell, The Church of
 the Holy Hose, Hólmsheiði Prison, Stockholm+ Hotel, The HoseZone Layer, The Final Drying.

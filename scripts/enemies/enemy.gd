@@ -40,7 +40,8 @@ func _init() -> void:
 	add_child(_shadow)
 
 
-func activate(p_data: EnemyData, pos: Vector2, hp_mult: float, dmg_mult: float) -> void:
+func activate(p_data: EnemyData, pos: Vector2, hp_mult: float, dmg_mult: float,
+		speed_mult: float = 1.0) -> void:
 	data = p_data
 	texture = data.texture
 	hframes = maxi(1, data.hframes)
@@ -49,7 +50,7 @@ func activate(p_data: EnemyData, pos: Vector2, hp_mult: float, dmg_mult: float) 
 	position = pos
 	max_hp = data.max_health * hp_mult
 	hp = max_hp
-	speed = data.speed
+	speed = data.speed * speed_mult
 	damage = data.damage * dmg_mult
 	radius = data.radius
 	knock = Vector2.ZERO

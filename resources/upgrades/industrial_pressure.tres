@@ -8,13 +8,13 @@
 script = ExtResource("1")
 stat = &"damage_water"
 mode = 1
-amount = 0.2
+amount = 0.12
 
 [resource]
 script = ExtResource("0")
 id = &"industrial_pressure"
 display_name = "Industrial Pressure"
-description = "+20% water damage. Required to evolve The Holy Hose."
+description = "+12% water damage. Required to evolve The Holy Hose."
 icon = ExtResource("2")
 max_level = 5
 weight = 1.0

@@ -34,7 +34,6 @@
 ## Known issues
 
 - [ ] Godot reports one leaked `AudioStreamWAV` at shutdown when music is playing (cosmetic)
-- [ ] Late game is much easier than the first three minutes once the hose evolves
 - [ ] Stage props have no collision and can hide small pickups
 - [ ] Boss can be obscured by a dense horde
 - [ ] Add controls for master volume, music and screen shake. SFX volume is on the title and pause screens.

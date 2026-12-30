@@ -32,6 +32,18 @@
     bounce, text selection or long-press menus.
 - Touch tests (`tests/unit/test_touch.gd`) and a `--touch` flag for the screenshot tool.
 
+### Changed
+- **Difficulty pass:** a careful player could finish a run without being hit.
+  - Enemies now speed up over the run (+3.5%/min), and late enemies have up to 36% more health.
+    Contact damage grows slightly faster. Boss zones hit for 28 (was 22), novas for 18 (was 14).
+  - The Hose of Judgment: 10 damage (was 13), pierce 7 (was 99), half the knockback, shorter
+    torrents, longer recharge and less reach. The Holy Hose pushes less and gains less at level 7.
+  - Pressure Builds caps at +30% (was +60%). Industrial Pressure +12% (was +20%), Mandatory
+    Overtime +10% (was +15%), Inbox Zero -5% (was -8%), Hydration Nation +0.4 HP/s (was +0.6).
+  - The Thirsty sprint at 2.25× (was 2.5×), so the new speed growth never lets them outrun Jon.
+  - The 7:00 Meeting Request ring is 14 Outlook Demons (was 20), as each is now tougher.
+  - The boss's arrival sweeps away normal enemies and thins the waves, so the fight is about the boss.
+
 ### Fixed
 - Phones held upright could get stuck on the "rotate your device" screen, for example
   Samsung phones with auto-rotate switched off. Tapping it now asks the browser for

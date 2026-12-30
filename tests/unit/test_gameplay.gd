@@ -137,6 +137,47 @@ func test_waves_escalate() -> void:
 	check(late > early * 2.0, "the average late enemy is much tougher")
 
 
+func test_enemies_toughen_over_the_run() -> void:
+	var game := make_game()
+	var ctx := game.ctx
+	var data: EnemyData = load(DRY_ONE)
+	RunState.time = 0.0
+	game.director._process(0.0)
+	var early := ctx.enemies.spawn(data, Vector2(300, 0))
+	check_near(early.speed, data.speed, "base speed at the start")
+	RunState.time = 540.0
+	game.director._next_event = game.director._events.size()
+	game.director._process(0.0)
+	var late := ctx.enemies.spawn(data, Vector2(300, 0))
+	check(late.max_hp > early.max_hp * 4.0, "late enemies have far more health")
+	check(late.speed > early.speed, "late enemies are faster")
+	check(late.damage > early.damage, "late enemies hit harder")
+	await free_game(game)
+
+
+## An enemy faster than Jon latches on and hits until he dies, whatever the player does.
+func test_no_enemy_outruns_jon() -> void:
+	var stage: StageData = load("res://resources/stages/dry_wastelands.tres")
+	var jon: CharacterData = load("res://resources/characters/jon_hose.tres")
+	var scale := 1.0 + stage.speed_scale_per_minute * stage.duration / 60.0
+	for wave in stage.waves:
+		var top := wave.enemy.speed * scale
+		if wave.enemy.behavior is AccelerateNearBehavior:
+			top *= (wave.enemy.behavior as AccelerateNearBehavior).speed_multiplier
+		check(top < jon.move_speed, "%s tops out at %d" % [wave.enemy.id, top])
+
+
+func test_boss_arrival_clears_the_horde() -> void:
+	var game := make_game()
+	var ctx := game.ctx
+	for i in 10:
+		ctx.enemies.spawn(load(DRY_ONE), Vector2(300 + i * 10, 0))
+	game.director._spawn_boss()
+	check_eq(ctx.enemies.count(), 1, "only the boss remains")
+	check(ctx.enemies.active[0].data.tier == EnemyData.Tier.BOSS, "and it is the boss")
+	await free_game(game)
+
+
 func test_jon_holds_and_aims_the_hose() -> void:
 	var game := make_game()
 	var player := game.ctx.player

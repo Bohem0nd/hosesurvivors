@@ -8,13 +8,13 @@
 script = ExtResource("1")
 stat = &"cooldown"
 mode = 2
-amount = 0.92
+amount = 0.95
 
 [resource]
 script = ExtResource("0")
 id = &"inbox_zero"
 display_name = "Inbox Zero"
-description = "All cooldowns reduced by 8%. Bliss."
+description = "All cooldowns reduced by 5%. Bliss."
 icon = ExtResource("2")
 max_level = 5
 weight = 0.9

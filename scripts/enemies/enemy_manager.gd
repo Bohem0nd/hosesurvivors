@@ -15,6 +15,7 @@ var grid := SpatialGrid.new(32.0)
 ## Difficulty multipliers, set by the SpawnDirector as the run progresses.
 var health_scale: float = 1.0
 var damage_scale: float = 1.0
+var speed_scale: float = 1.0
 
 var _pool: ObjectPool
 var _next_uid: int = 1
@@ -31,8 +32,10 @@ func spawn(data: EnemyData, pos: Vector2) -> Enemy:
 	var enemy: Enemy = _pool.acquire()
 	enemy.uid = _next_uid
 	_next_uid += 1
-	var hp_mult := health_scale if data.tier != EnemyData.Tier.BOSS else 1.0
-	enemy.activate(data, pos, hp_mult, damage_scale)
+	# Bosses are tuned directly: only their damage follows the clock.
+	var is_boss := data.tier == EnemyData.Tier.BOSS
+	enemy.activate(data, pos, 1.0 if is_boss else health_scale, damage_scale,
+			1.0 if is_boss else speed_scale)
 	enemy.index = active.size()
 	active.append(enemy)
 	if data.behavior != null:
