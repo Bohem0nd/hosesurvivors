@@ -61,13 +61,13 @@ func _ready() -> void:
 	var ground := TownGround.new()
 	ground.z_index = -10
 	add_child(ground)
-	ground.setup(town, _entities, hero.solids)
+	ground.setup(town, _entities, hero)
 
 	_camera = GameCamera.new()
 	add_child(_camera)
 	var margin := 40.0
 	_camera.limit_left = int(town.bounds.position.x - margin)
-	_camera.limit_top = int(town.bounds.position.y - margin)
+	_camera.limit_top = int(town.bounds.position.y - TownGround.SKYLINE.get_height() + 10)
 	_camera.limit_right = int(town.bounds.end.x + margin)
 	_camera.limit_bottom = int(town.bounds.end.y + margin)
 	_camera.target = hero
@@ -193,13 +193,13 @@ func _on_building_restored(data: BuildingData) -> void:
 
 # --- First visit -------------------------------------------------------------
 
-## Pans from the ruined church down to the portal, once ever.
+## Pans from the moonlit keep and ruined church down to the portal, once ever.
 func _play_intro() -> void:
 	SaveManager.data["town_visited"] = true
 	SaveManager.save_game()
 	hero.can_move = false
 	_camera.target = null
-	_camera.position = Vector2(0, -190)
+	_camera.position = Vector2(0, -340)
 	hud.announce("HOSETOWN", "What is left of it.")
 	_intro = create_tween()
 	_intro.tween_interval(1.8)

@@ -6,6 +6,7 @@ extends CanvasLayer
 signal interact_pressed
 signal menu_pressed
 
+const VIGNETTE := preload("res://assets/sprites/effects/vignette.png")
 const SPEECH_TIME := 5.0
 
 var _coins: Label
@@ -32,6 +33,13 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UiTheme.theme  # themes do not propagate through CanvasLayers
 	add_child(root)
+
+	var vignette := TextureRect.new()
+	vignette.texture = VIGNETTE
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	root.add_child(vignette)
 
 	var status := PanelContainer.new()
 	status.position = Vector2(6, 6)

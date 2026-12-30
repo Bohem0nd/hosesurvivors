@@ -52,6 +52,25 @@ func test_town_data_is_complete() -> void:
 			return b.kind == BuildingData.Kind.WORKPLACE and b.keeper == c), "%s has a workplace" % c.id)
 
 
+func test_town_scenery_leaves_landmarks_clear() -> void:
+	_fresh()
+	var hub := _make_hub()
+	var desert := load("res://resources/stages/dry_wastelands.tres") as StageData
+	check(Town.data.ground_texture != desert.ground_texture, "Hosetown has its own paving")
+	check(not Town.data.decor.is_empty(), "street furniture is configured")
+	for texture in Town.data.decor:
+		check(not desert.decor.has(texture), "town props are distinct from wasteland props")
+		var size := texture.get_size()
+		for at in Town.data.decor[texture]:
+			var rect := Rect2(at - Vector2(size.x * 0.5, size.y), size)
+			for object in [hub.hero, hub.portal, hub.hosi, hub.quest_book]:
+				check(not rect.has_point(object.position), "scenery at %s covers a landmark" % at)
+			for building in hub.buildings:
+				check(not rect.has_point(building.position), "scenery at %s covers %s" % [at, building.data.id])
+	check_eq(hub.hero.solids.size(), hub.buildings.size() + 1, "only buildings and the portal block movement")
+	await _free_hub(hub)
+
+
 func test_layout_is_walkable() -> void:
 	_fresh()
 	var hub := _make_hub()
