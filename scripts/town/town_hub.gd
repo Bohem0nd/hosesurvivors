@@ -10,6 +10,8 @@ var hud: TownHud
 var portal: TownPortal
 var buildings: Array[TownBuilding] = []
 var npcs: Array[TownNpc] = []
+var hosi: TownGuide
+var quest_book: TownGuide
 var focus: TownObject
 var panel: TownPanel
 
@@ -47,6 +49,13 @@ func _ready() -> void:
 		building.setup(data, hero)
 		buildings.append(building)
 		hero.solids.append(building.solid_rect())
+	var church := Town.find(&"church")
+	hosi = TownGuide.new()
+	hosi.position = church.position + Vector2(-church.footprint.x * 0.5, 22)
+	_entities.add_child(hosi)
+	quest_book = TownGuide.new(true)
+	quest_book.position = hosi.position + Vector2(30, 0)
+	_entities.add_child(quest_book)
 	_place_npcs()
 
 	var ground := TownGround.new()
@@ -133,7 +142,7 @@ func _on_panel_closed() -> void:
 
 
 func _objects() -> Array:
-	var all: Array = [portal]
+	var all: Array = [portal, hosi, quest_book]
 	all.append_array(buildings)
 	all.append_array(npcs)
 	return all
@@ -203,4 +212,4 @@ func _end_intro() -> void:
 	_intro = null
 	_camera.target = hero
 	hero.can_move = true
-	hud.announce("REBUILD HOSETOWN", "Earn Hose Coins beyond the portal. Bring the Council home.")
+	hud.announce("REBUILD HOSETOWN", "Walk north to meet Hósi by the church.")
