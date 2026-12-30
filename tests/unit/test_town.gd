@@ -325,31 +325,121 @@ func _quest_items(game: Game) -> Array[Pickup]:
 	return game.ctx.pickups.active.filter(func(p: Pickup) -> bool: return p.kind == Pickup.Kind.QUEST)
 
 
-func test_quest_item_is_found_in_the_wastelands() -> void:
+func test_tools_are_dug_out_of_the_truck() -> void:
 	_fresh()
 	var quest := Quests.find(&"the_last_shopkeeper")
 	Quests.start(quest)
 	var game := make_game()
-	var at := game.ctx.player.position + Vector2(300, 0)
-	var grunt := EnemyData.new()
+	var wreck := game.ctx.wreck
+	var player := game.ctx.player
+	check_eq(wreck.position, quest.site, "the truck stands where the quest says")
+	check_eq(wreck.piles_left(), TruckWreck.PILES.size(), "buried in debris")
+	check(game.hud._marker.visible and game.hud._marker.target == wreck.marker_position(), "marked from the start")
+	check(game.hud._objective.text.contains("red truck"), "and explained")
 	var elite := EnemyData.new()
 	elite.tier = EnemyData.Tier.ELITE
-	Events.enemy_killed.emit(grunt, at)
-	check_eq(_quest_items(game).size(), 0, "normal enemies have nothing")
-	Events.enemy_killed.emit(elite, at)
-	Events.enemy_killed.emit(elite, at)
-	check_eq(_quest_items(game).size(), 1, "the first elite drops it, once")
-	check(_quest_items(game)[0].texture == quest.item_texture, "it looks like the tools")
-	game.ctx.player.position = _quest_items(game)[0].position
+	Events.enemy_killed.emit(elite, player.position)
+	check_eq(_quest_items(game).size(), 0, "elites do not carry the tools")
+
+	# The arrow waits at the edge of the screen, in the direction of the truck.
+	for i in 3:
+		await tree.process_frame
+	var view := game.hud._marker.get_viewport_rect()
+	check(view.has_point(game.hud._marker.position), "the arrow is on screen")
+	check(game.hud._marker.position.x > view.size.x * 0.9, "at the side the truck is on")
+
+	# Standing by the debris is enough: the hose turns to it on its own.
+	game.director.set_process(false)
+	var too_early := false
+	for i in 6000:
+		if wreck.piles_left() == 0:
+			break
+		too_early = too_early or not _quest_items(game).is_empty()
+		player.position = wreck.piles[0].global_position + Vector2(0, 40)
+		await tree.process_frame
+	check_eq(wreck.piles_left(), 0, "the hose washes the debris away")
+	check(not too_early, "nothing comes loose before it is all gone")
+	check_eq(_quest_items(game).size(), 1, "the tools come loose, once")
+	if not _quest_items(game).is_empty():
+		check(_quest_items(game)[0].texture == quest.item_texture, "it looks like the tools")
+		player.position = _quest_items(game)[0].position
 	for i in 120:
 		await tree.process_frame
 		if Quests.is_done(quest):
 			break
-	check(Quests.is_done(quest), "picking it up completes the quest")
+	check(Quests.is_done(quest), "picking them up completes the quest")
+	check(not game.hud._marker.visible and game.hud._objective.text == "", "nothing left to point at")
 	await free_game(game)
+
 	game = make_game()
-	Events.enemy_killed.emit(elite, at)
-	check_eq(_quest_items(game).size(), 0, "nothing left to find next time")
+	check(game.ctx.wreck != null and game.ctx.wreck.piles_left() == 0, "next time the truck is there, dug out")
+	check(not game.hud._marker.visible, "and not marked")
+	await free_game(game)
+	_fresh()
+
+
+func test_every_weapon_clears_debris() -> void:
+	_fresh()
+	Quests.start(Quests.ALL[0])
+	Router.pending_character = load("res://resources/characters/the_slayer.tres")
+	Router.pending_stage = null
+	var game: Game = (load("res://scenes/game.tscn") as PackedScene).instantiate()
+	host.add_child(game)
+	game.director.set_process(false)
+	var pile := game.ctx.wreck.piles[2]
+	game.ctx.player.position = pile.global_position + Vector2(0, 40)
+	for i in 900:
+		await tree.process_frame
+		if pile.cleared:
+			break
+	check(pile.cleared, "8-balls work too")
+	await free_game(game)
+	Router.pending_character = null
+	_fresh()
+
+
+func test_enemies_come_before_debris() -> void:
+	_fresh()
+	Quests.start(Quests.ALL[0])
+	var game := make_game()
+	game.director.set_process(false)
+	var player := game.ctx.player
+	var pile := game.ctx.wreck.piles[2]
+	player.position = pile.global_position + Vector2(0, 40)
+	var weapon: Weapon = player.weapons.weapons[0]
+	check(weapon.nearest_target(150.0) == pile, "debris when nothing is closer")
+	var enemy := game.ctx.enemies.spawn(load("res://resources/enemies/dry_one.tres"), player.position + Vector2(0, 20))
+	await tree.process_frame
+	check(weapon.nearest_target(150.0) == enemy, "but a closer enemy goes first")
+	await free_game(game)
+	_fresh()
+
+
+func test_sign_by_the_truck() -> void:
+	_fresh()
+	Quests.start(Quests.ALL[0])
+	var game := make_game()
+	game.director.set_process(false)
+	await tree.process_frame
+	check(not game.hud._prompt.visible, "no sign at the start")
+	game.ctx.player.position = game.ctx.wreck.position + TruckWreck.SIGN_AT + Vector2(0, 10)
+	await tree.process_frame
+	await tree.process_frame
+	check(game.hud._prompt.visible, "offers to read it")
+	var press := InputEventAction.new()
+	press.action = &"interact"
+	press.pressed = true
+	game.get_viewport().push_input(press)
+	check(game._sign_panel != null and tree.paused, "reading pauses the run")
+	if game._sign_panel != null:
+		check_eq(game._sign_panel.text, "Somebody get this Beggo out of here!\n-F", "what it says")
+		check(not game.pause_menu.can_pause.call(), "no pause menu on top")
+		game.get_viewport().push_input(press)
+	check(game._sign_panel == null and not tree.paused, "the same key puts it down")
+	game.hud.interact_pressed.emit()
+	check(game._sign_panel != null, "the button on screen works as well")
+	if game._sign_panel != null:
+		game._sign_panel.close()
 	await free_game(game)
 	_fresh()
 

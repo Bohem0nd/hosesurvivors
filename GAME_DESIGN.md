@@ -183,7 +183,9 @@ five save slots.
 **Opening:** the portal has been dormant for ages when it bursts open and throws out a man
 without a hose, a name or a memory. Hósi Hjálparálfur, caretaker of Hosetown, gives him all he
 has: the hose, the name Jon Hose, and a first quest, **The Last Shopkeeper**: recover Beggo's
-tools from the Dry Wastelands (dropped by the first elite or boss beaten there).
+tools from the Dry Wastelands. They are in his ruined red truck, about ten seconds' walk from
+the start and marked by an arrow. Clearing all the debris off it shakes them loose. Dying
+before picking them up buries the truck again; once the quest is done it stays dug out.
 
 - **Houses** (7): restoring one brings its hero back to town, fills their seat on the
   **Council of Hose** and unlocks them as a playable hero (once their kit is built).

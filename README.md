@@ -37,7 +37,7 @@ godot
 |---|---|---|---|
 | Move | WASD / arrow keys | Left stick / d-pad | Put a finger down anywhere and drag |
 | Pause | Esc / P | Start | **II** button, top right |
-| Interact (Hosetown) | E / Enter / Space, or click the prompt | A | Tap the prompt |
+| Interact (Hosetown, signs) | E / Enter / Space, or click the prompt | A | Tap the prompt |
 | Menus | Arrows + Enter, or mouse | Stick/d-pad + A | Tap |
 
 Use **SFX − / +** on the title or pause screen to adjust effects in 10% steps.

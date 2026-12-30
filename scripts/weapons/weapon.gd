@@ -51,6 +51,26 @@ func next_level_bonus() -> Dictionary:
 	return data.level_bonuses[i] if i < data.level_bonuses.size() else {}
 
 
+## What to shoot at: the nearest enemy, or debris the player stands closer to.
+func nearest_target(max_distance: float) -> Node2D:
+	var enemy := ctx.enemies.nearest(player.position, max_distance)
+	if ctx.wreck == null:
+		return enemy
+	var reach := max_distance if enemy == null else player.position.distance_to(enemy.position)
+	var pile := ctx.wreck.nearest_pile(player.position, minf(reach, TruckWreck.AIM_RANGE))
+	return pile if pile != null else enemy
+
+
+static func aim_point(target: Node2D) -> Vector2:
+	return (target as DebrisPile).middle() if target is DebrisPile else target.position
+
+
+static func is_standing(target: Node2D) -> bool:
+	if target is DebrisPile:
+		return not (target as DebrisPile).cleared
+	return target is Enemy and (target as Enemy).alive
+
+
 func get_damage() -> float:
 	var mult := player.stats.get_stat(Stats.DAMAGE)
 	for tag in data.tags:

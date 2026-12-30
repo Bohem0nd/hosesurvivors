@@ -376,6 +376,94 @@ def gen_environment():
 
 
 # --------------------------------------------------------------------------
+# Quest site in The Dry Wastelands: Beggo's red truck, the debris on it, a sign
+# --------------------------------------------------------------------------
+def gen_wreck():
+    O = (38, 18, 18, 255)
+    red, lit, dark = (186, 48, 42, 255), (226, 88, 66, 255), (122, 30, 34, 255)
+    rust, rust_d = (150, 84, 44, 255), (104, 56, 34, 255)
+    steel, steel_d = (128, 128, 134, 255), (74, 74, 84, 255)
+    glass, crack = (72, 96, 112, 255), (176, 204, 212, 255)
+    tyre, tyre_l = (30, 28, 34, 255), (64, 60, 66, 255)
+
+    img = Image.new("RGBA", (92, 48), T)
+    d = ImageDraw.Draw(img)
+    d.rectangle([8, 32, 82, 39], fill=(44, 32, 34, 255))                      # underbody
+    d.rectangle([3, 19, 44, 35], fill=red, outline=O)                         # bed
+    d.rectangle([2, 17, 45, 20], fill=dark, outline=O)                        # bed rail
+    d.line([4, 21, 43, 21], fill=lit)
+    for x in (14, 24, 34):
+        d.line([x, 23, x, 33], fill=dark)
+    d.polygon([(44, 35), (44, 7), (47, 4), (61, 4), (69, 18), (69, 35)], fill=red, outline=O)      # cab
+    d.line([48, 5, 60, 5], fill=lit)
+    d.polygon([(48, 17), (48, 8), (59, 8), (64, 17)], fill=glass, outline=O)
+    d.line([(50, 15), (54, 11), (53, 9)], fill=crack)
+    d.line([(54, 11), (59, 13), (61, 16)], fill=crack)
+    d.line([54, 20, 54, 33], fill=dark)                                       # door
+    d.line([57, 22, 60, 22], fill=steel)
+    d.polygon([(69, 35), (69, 18), (84, 21), (88, 25), (88, 35)], fill=red, outline=O)             # hood
+    d.line([70, 19, 83, 22], fill=lit)
+    d.polygon([(70, 17), (82, 11), (84, 13), (72, 19)], fill=dark, outline=O)                      # sprung hood lid
+    d.rectangle([84, 26, 88, 29], fill=(208, 190, 130, 255), outline=O)       # headlight, broken
+    d.point([(86, 27), (85, 28)], fill=O)
+    d.rectangle([80, 33, 91, 36], fill=steel, outline=steel_d)                # bumper
+    for box in ([6, 28, 12, 33], [28, 24, 32, 27], [63, 29, 68, 34], [74, 25, 79, 28]):
+        d.rectangle(box, fill=rust)
+        d.point([(box[0], box[1]), (box[2], box[3]), (box[0] + 2, box[3])], fill=rust_d)
+        d.point([(box[2], box[1]), (box[0], box[3])], fill=red)
+    d.ellipse([10, 30, 25, 45], fill=tyre, outline=O)                         # rear wheel
+    d.ellipse([14, 34, 21, 41], fill=steel_d, outline=tyre_l)
+    d.ellipse([67, 34, 84, 45], fill=tyre, outline=O)                         # front wheel, flat
+    d.ellipse([72, 36, 79, 42], fill=steel_d, outline=tyre_l)
+    r = random.Random(8)                                                      # sand it has sunk into
+    for x in range(1, 91):
+        top = 43 + int(round(1.5 * math.sin(x * 0.16))) - (1 if r.random() < 0.25 else 0)
+        for y in range(top, 47):
+            img.putpixel((x, y), (168, 124, 80, 255) if y == top else (146, 106, 68, 255))
+    save(img, "environment/red_truck.png")
+
+    # three heaps of sand, planks, pipes and rocks, side by side
+    W, H = 40, 34
+    piles = []
+    for seed in (5, 11, 23):
+        r = random.Random(seed)
+        pile = Image.new("RGBA", (W, H), T)
+        d = ImageDraw.Draw(pile)
+        for _ in range(3):                                                    # sticking out of the top
+            x, a = r.randint(10, 30), r.uniform(-0.7, 0.7)
+            tip = (x + math.sin(a) * 20, 25 - math.cos(a) * 20)
+            d.line([(x, 25), tip], fill=O, width=5)
+            d.line([(x, 25), tip], fill=r.choice([(142, 98, 58, 255), (116, 78, 48, 255), steel]), width=3)
+        heights = [int(17 * math.sin(math.pi * (x + 0.5) / W) ** 0.7 + 1.6 * math.sin(x * 0.7 + seed)) for x in range(W)]
+        for x in range(W):
+            for y in range(H - 1 - max(1, heights[x]), H - 1):
+                depth = y - (H - 1 - heights[x])
+                c = (92, 64, 44) if depth == 0 else (196, 150, 98) if depth < 3 else (164, 120, 78) if depth < 9 else (134, 96, 62)
+                if depth > 2 and r.random() < 0.08:
+                    c = (112, 80, 52)
+                pile.putpixel((x, y), c + (255,))
+        for _ in range(5):
+            x, y, s = r.randint(5, 30), r.randint(21, 28), r.randint(3, 5)
+            d.polygon([(x, y + s), (x + 1, y), (x + s, y - 1), (x + s + 2, y + s)], fill=(128, 118, 110, 255), outline=(62, 52, 50, 255))
+            d.point([x + 2, y + 1], fill=(176, 166, 152, 255))
+        piles.append(pile)
+    save(sheet(piles), "environment/debris_piles.png")
+
+    # hand-painted sign on a crooked post
+    img = Image.new("RGBA", (30, 34), T)
+    d = ImageDraw.Draw(img)
+    wood, wood_l, wood_d = (150, 104, 62, 255), (186, 136, 84, 255), (96, 62, 38, 255)
+    d.rectangle([13, 16, 17, 32], fill=wood_d, outline=O)
+    d.polygon([(1, 5), (28, 2), (29, 18), (2, 20)], fill=wood, outline=O)
+    d.line([3, 6, 27, 3], fill=wood_l)
+    d.line([3, 13, 27, 11], fill=wood_d)
+    for x0, x1, y in ((5, 9, 9), (11, 17, 8), (19, 25, 7), (5, 12, 12), (14, 22, 11), (21, 25, 15)):
+        d.line([x0, y, x1, y], fill=(196, 40, 36, 255))
+    d.point([(3, 7), (26, 5), (4, 18), (26, 16)], fill=steel)
+    save(img, "environment/wreck_sign.png")
+
+
+# --------------------------------------------------------------------------
 # Upgrade / weapon icons (16x16)
 # --------------------------------------------------------------------------
 def gen_icons():
@@ -505,4 +593,5 @@ if __name__ == "__main__":
     gen_enemies()
     gen_small()
     gen_environment()
+    gen_wreck()
     gen_icons()

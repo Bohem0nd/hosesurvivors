@@ -9,5 +9,11 @@ extends Resource
 @export_group("Item")
 @export var item_name: String
 @export var item_texture: Texture2D
-## Map the item is found on, dropped by the first elite or boss beaten there.
+## Map the item is found on, buried with the red truck.
 @export var stage_id: StringName
+
+@export_group("Site")
+## Where the truck stands on that map; the hero starts at (0, 0).
+@export var site: Vector2
+## Written on the sign beside it.
+@export_multiline var sign_text: String

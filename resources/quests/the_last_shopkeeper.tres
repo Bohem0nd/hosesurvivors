@@ -11,3 +11,6 @@ objective = "Enter the Dry Wastelands and recover Beggo's tools."
 item_name = "Beggo's Tools"
 item_texture = ExtResource("1")
 stage_id = &"dry_wastelands"
+site = Vector2(900, -330)
+sign_text = "Somebody get this Beggo out of here!
+-F"

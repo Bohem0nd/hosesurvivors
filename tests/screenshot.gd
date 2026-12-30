@@ -15,6 +15,8 @@ extends Node
 ##
 ## --hero=<character id> picks the hero, in the hub and in a run.
 ##
+## --player-at=x,y starts a run somewhere else on the map; --read-sign opens the sign there.
+##
 ## In the game scene a bot plays and auto-picks upgrades.
 
 var scene_path := "res://scenes/ui/main_menu.tscn"
@@ -31,6 +33,8 @@ var shot_index := 0
 var pause_at_end := false
 var town_at := Vector2.INF
 var town_open := ""
+var player_at := Vector2.INF
+var read_sign := false
 var talk_from := -1
 var hub: TownHub
 
@@ -76,6 +80,11 @@ func _ready() -> void:
 		elif arg.begins_with("--town-at="):
 			var xy := arg.get_slice("=", 1).split(",")
 			town_at = Vector2(float(xy[0]), float(xy[1]))
+		elif arg == "--read-sign":
+			read_sign = true
+		elif arg.begins_with("--player-at="):
+			var spot := arg.get_slice("=", 1).split(",")
+			player_at = Vector2(float(spot[0]), float(spot[1]))
 		elif arg.begins_with("--open="):
 			town_open = arg.get_slice("=", 1)
 		elif arg == "--first-visit":
@@ -103,8 +112,13 @@ func _process(delta: float) -> void:
 		game = get_tree().current_scene
 		game.ctx.player.invulnerable = god
 		game.ctx.player.input_override = _bot
+		if player_at != Vector2.INF:
+			game.ctx.player.position = player_at
 		if skip_to > 0.0:
 			RunState.time = skip_to
+	if read_sign and game != null and t > 0.3:
+		read_sign = false
+		game._read_sign()
 	if hub == null and get_tree().current_scene is TownHub:
 		hub = get_tree().current_scene
 		if town_at != Vector2.INF:

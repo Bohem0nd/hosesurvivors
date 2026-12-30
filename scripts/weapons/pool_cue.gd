@@ -12,10 +12,10 @@ func _draw() -> void:
 
 func _process(delta: float) -> void:
 	cooldown -= delta
-	var target := ctx.enemies.nearest(player.position, get_range())
+	var target := nearest_target(get_range())
 	var aim := player.facing
 	if target != null:
-		aim = player.position.direction_to(target.position)
+		aim = player.position.direction_to(aim_point(target))
 		if aim.is_zero_approx():
 			aim = Vector2.RIGHT
 	rotation = aim.angle()
@@ -24,7 +24,7 @@ func _process(delta: float) -> void:
 		return
 	cooldown = get_cooldown()
 	var count := get_projectile_count()
-	var reach := minf(18, player.position.distance_to(target.position))
+	var reach := minf(18, player.position.distance_to(aim_point(target)))
 	for i in count:
 		var dir := aim.rotated((i - floori(count / 2.0)) * 0.24)
 		var ball := ctx.projectiles.spawn(data.projectile, player.position + dir * reach,

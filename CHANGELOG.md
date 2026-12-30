@@ -7,8 +7,10 @@
   open and throws out a man with no hose and no memory. An arrow marks Hósi Hjálparálfur, who
   gives him the hose, a name and the first quest. Cutscene and conversation can be skipped.
 - Conversations with portraits, written as plain text in `resources/dialogue/`.
-- **Quest: The Last Shopkeeper.** Beggo's tools are dropped by the first elite or boss beaten in
-  the Dry Wastelands. Quests show in the quest log and the Hosetown HUD.
+- **Quest: The Last Shopkeeper.** Beggo's tools are in a ruined red truck in the Dry Wastelands,
+  buried in debris. An arrow and an objective line lead there; hose all the debris away to shake
+  the tools loose. There is a sign to read beside it. Weapons aim at debris when no enemy is
+  closer. Quests show in the quest log and the Hosetown HUD.
 - **Five save slots**, with new, load, delete and save-as. An existing save moves into slot 1
   and, if it has any progress, skips the introduction. Settings are shared by all slots.
 - Unarmed Jon Hose sprite sheet, portal awakening animation, Hósi's portrait.

@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 		if dead:
 			_expire_effect(p)
 		elif p.team == Team.PLAYER:
-			dead = _hit_enemies(p)
+			dead = _hit_enemies(p) or (ctx.wreck != null and ctx.wreck.take_hit(p))
 		elif player.alive and p.position.distance_squared_to(player.position) < pow(p.radius + player.radius, 2.0):
 			player.take_damage(p.damage)
 			ctx.particles.burst(p.position, 4, p.config.hit_color, 20.0, 60.0, 0.3, 2.0)
