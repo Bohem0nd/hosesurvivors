@@ -11,13 +11,15 @@ import random
 
 from PIL import Image, ImageDraw, ImageFont
 
+import town_scenery
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets", "sprites", "town")
 FONT = ImageFont.truetype(os.path.join(HERE, "..", "assets", "fonts", "Silkscreen-Regular.ttf"), 8)
 INK = (20, 15, 22)
 BRASS, BRASS_L, BRASS_D = (214, 168, 64), (255, 226, 130), (122, 90, 28)
 WATER, WATER_L, WATER_D = (84, 172, 255), (200, 234, 255), (36, 92, 176)
-STONE, WOOD = (150, 146, 140), (128, 84, 50)
+STONE, WOOD = (108, 133, 174), (128, 84, 50)
 GLOW = (255, 216, 120)
 
 
@@ -39,6 +41,7 @@ class Canvas:
         self.d.fontmode = "1"
         self.rng = random.Random(seed)
         self.w, self.h = w, h
+        self.signs = []
         self.base = h - 4   # ground line; the rest is room for rubble and grass
 
     def box(self, x0, y0, x1, y1, c, line=INK):
@@ -121,6 +124,7 @@ class Canvas:
         w = int(self.d.textlength(text, font=FONT))
         self.box(cx - w // 2 - 5, y - 1, cx + w // 2 + 4, y + 11, INK)
         self.box(cx - w // 2 - 4, y, cx + w // 2 + 3, y + 10, bg, edge)
+        self.signs.append((cx - w // 2, y, w))
         self.d.text((cx - w // 2, y), text, font=FONT, fill=fg)
 
     def ring(self, cx, cy, r, c=BRASS, width=3):
@@ -403,8 +407,23 @@ def em_ball(c, x, y):
 
 
 # --------------------------------------------------------------------------
-# Ruin filter
+# Moonlight and ruin filters
 # --------------------------------------------------------------------------
+def restored(c):
+    """Cool the masonry and roofs, keeping the lit windows and signage warm."""
+    out = c.img.copy()
+    px = out.load()
+    for y in range(c.h):
+        for x in range(c.w):
+            r, g, b, a = px[x, y]
+            if not a or max(r, g, b) > 215:
+                continue
+            px[x, y] = (int(r * .59), int(g * .69), int(b * .78 + r * .15 + 10), a)
+            if y and not px[x, y - 1][3]:
+                px[x, y] = (148, 184, 218, a)
+    return out
+
+
 def ruin(c, seed, bite=0.42, vines=0.25):
     rng = random.Random(seed * 97 + 5)
     w, h = c.w, c.h
@@ -429,11 +448,18 @@ def ruin(c, seed, bite=0.42, vines=0.25):
                 continue
             grey = (r * 3 + g * 5 + b_ * 2) // 10
             bright = max(r, g, b_) > 215          # lamps, glass and paint are long dead
-            k = 0.42 if bright else 0.66
-            mix = [int((v * 0.42 + grey * 0.58) * k) for v in (r, g, b_)]
-            o[x, y] = (min(255, mix[0] + 16), min(255, mix[1] + 9), mix[2], 255)
-            if y <= limit + 1:
-                o[x, y] = INK + (255,)
+            light = 34 if bright else grey
+            o[x, y] = (int(light * .51), int(light * .60 + 4), int(light * .73 + 22), 255)
+            if y == limit or (y > 0 and not s[x, y - 1][3]):
+                o[x, y] = (143, 177, 206, 255)
+            elif y == limit + 1:
+                o[x, y] = (82, 99, 143, 255)
+    # Let the old lettering catch the moon even when the windows are dark.
+    for left, top, width in c.signs:
+        for x in range(left, left + width):
+            for y in range(top, top + 10):
+                if o[x, y][3] and max(s[x, y][:3]) > 155:
+                    o[x, y] = (145, 166, 193, 255)
     d = ImageDraw.Draw(out)
     solid = lambda x, y: 0 <= x < w and 0 <= y < h and o[x, y][3] > 0
 
@@ -449,12 +475,12 @@ def ruin(c, seed, bite=0.42, vines=0.25):
             for x in range(w):
                 if hp[x, y] and solid(x, y):
                     edge = not (y + 1 < h and hp[x, y + 1])
-                    o[x, y] = ((92, 78, 72) if edge else (24, 18, 24)) + (255,)
+                    o[x, y] = ((107, 132, 166) if edge else (10, 13, 33)) + (255,)
     for _ in range(w // 12):                               # cracks
         x, y = rng.randint(4, w - 5), rng.randint(h // 3, h - 12)
         for _ in range(rng.randint(8, 18)):
             if solid(x, y):
-                o[x, y] = (30, 22, 26, 255)
+                o[x, y] = (14, 17, 37, 255)
             x += rng.choice([-1, 0, 1])
             y += rng.choice([0, 1, 1])
     for _ in range(max(2, w // 44)):                       # planks nailed across
@@ -462,22 +488,22 @@ def ruin(c, seed, bite=0.42, vines=0.25):
         dy = rng.randint(-5, 5)
         if solid(x, y) and solid(min(w - 1, x + 18), y + dy):
             d.line([x, y, x + 18, y + dy], fill=INK, width=5)
-            d.line([x + 1, y, x + 17, y + dy], fill=(122, 88, 56), width=3)
+            d.line([x + 1, y, x + 17, y + dy], fill=(140, 92, 81), width=3)
     for x in range(w):                                     # vines
         if rng.random() < vines and tops[x] < h:
             y = next((yy for yy in range(h) if solid(x, yy)), h)
             for i in range(rng.randint(4, int(10 + 60 * vines))):
                 if solid(x, y + i):
-                    o[x, y + i] = rng.choice([(70, 104, 52), (92, 130, 62), (52, 80, 44)]) + (255,)
+                    o[x, y + i] = rng.choice([(40, 81, 93), (65, 118, 123), (33, 58, 72)]) + (255,)
     for _ in range(w // 5):                                # rubble along the foot
         x, r = rng.randint(5, w - 8), rng.randint(1, 4)
         y = c.base + rng.randint(-2, 3) - r
-        t = rng.choice([(126, 112, 100), (100, 88, 82), (140, 116, 90)])
+        t = rng.choice([(76, 89, 122), (53, 62, 89), (106, 124, 162)])
         d.ellipse([x - r, y - r // 2, x + r, y + r], fill=t, outline=INK)
     if vines > 0.4:                                        # waist-high weeds
         for _ in range(w):
             x, top = rng.randint(2, w - 3), rng.randint(5, 20)
-            col = rng.choice([(88, 118, 54), (120, 140, 66), (64, 92, 48), (150, 146, 76)])
+            col = rng.choice([(36, 71, 84), (55, 101, 110), (26, 51, 73), (94, 128, 139)])
             d.line([x, h - 1, x + rng.randint(-2, 2), h - top], fill=col + (255,))
     return out
 
@@ -516,11 +542,11 @@ def portal():
 
 
 def portal_awaken():
-    """Dormant (frame 0: dead ring, sand on the steps) to fully open (last frame), one strip."""
+    """Dormant (frame 0: dead ring, dust on the steps) to fully open (last frame), one strip."""
     awake = portal().crop((0, 0, 72, 80))
     frames, cx, cy, r = 8, 36, 36, 26
     rng = random.Random(12)
-    sand = [(x, 62 + i * 5 - rng.randint(0, 2), rng.choice([(196, 156, 108), (176, 134, 90), (216, 184, 140)]))
+    dust = [(x, 62 + i * 5 - rng.randint(0, 2), rng.choice([(98, 110, 140), (74, 86, 118), (132, 146, 176)]))
             for i, half in enumerate((24, 30, 35)) for x in range(cx - half + 1, cx + half) if rng.random() < 0.62]
     cracks = {(cx + int(math.cos(a) * rr), cy + int(math.sin(a) * rr))
               for a in (0.7, 2.3, 3.9, 5.2) for rr in (r + 1, r + 2, r + 3, r + 4)}
@@ -547,7 +573,7 @@ def portal_awaken():
                         if (x, y) in cracks:
                             px[x, y] = INK + (255,)
         if f < 5:
-            for x, y, col in sand:
+            for x, y, col in dust:
                 img.putpixel((x, y), col + (255,))
         out.paste(img, (f * 72, 0))
     return out
@@ -574,12 +600,12 @@ def grass_patch():
         for x in range(96):
             n = math.hypot((x - 48) / 47, (y - 28) / 27) + 0.09 * math.sin(x * 0.45) + 0.09 * math.sin(y * 0.6 + x * 0.2)
             if n < 0.86 or (n < 1.0 and rng.random() < 0.4):
-                col = (104, 138, 66) if (x // 5 + y // 4) % 5 else (92, 124, 60)
+                col = (29, 73, 79) if (x // 5 + y // 4) % 5 else (22, 58, 70)
                 px[x, y] = shade(col, rng.choice([0.96, 1, 1, 1.05])) + (255,)
     for _ in range(46):
         x, y = rng.randint(12, 84), rng.randint(10, 46)
         if px[x, y][3]:
-            px[x, y] = px[x, y - 1] = (140, 178, 84, 255)
+            px[x, y] = px[x, y - 1] = (70, 135, 128, 255)
             if rng.random() < 0.25:
                 px[x, y - 2] = rng.choice([(255, 240, 200), (150, 210, 255), (255, 190, 90)]) + (255,)
     return img
@@ -654,12 +680,13 @@ HOUSES = {
 def main():
     for i, (name, (fn, bite, vines)) in enumerate(BUILDINGS.items()):
         c = fn()
-        save(c.img, "buildings/%s.png" % name)
+        save(restored(c), "buildings/%s.png" % name)
         save(ruin(c, i + 3, bite, vines), "buildings/%s_ruin.png" % name)
     for i, (name, (roof_c, wall_c, emblem)) in enumerate(HOUSES.items()):
         c = house(20 + i, roof_c, wall_c, emblem)
-        save(c.img, "buildings/house_%s.png" % name)
+        save(restored(c), "buildings/house_%s.png" % name)
         save(ruin(c, 40 + i, 0.5, 0.2), "buildings/house_%s_ruin.png" % name)
+    town_scenery.generate(save)
     save(portal(), "portal.png")
     save(portal_awaken(), "portal_awaken.png")
     save(quest_arrow(), "quest_arrow.png")

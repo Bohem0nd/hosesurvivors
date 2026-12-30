@@ -9,7 +9,7 @@ const QUEST := preload("res://resources/quests/the_last_shopkeeper.tres")
 ## Where Jon stands, relative to Hósi (the quest book is on the other side).
 const AT_FIRST := Vector2(-46, 3)
 const CLOSER := Vector2(-27, 3)
-const AWAY := Vector2(-20, 84)
+const AWAY := Vector2(12, 84)
 ## Keeps both of them above the text box.
 const VIEW := Vector2(-14, 32)
 

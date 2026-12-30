@@ -101,9 +101,20 @@ Props and their spawn weights are listed on `resources/stages/dry_wastelands.tre
 
 ## Hosetown (`assets/sprites/town/`)
 
+Run `python3 tools/gen_town.py` to regenerate the buildings and streets, including
+the scenery in `tools/town_scenery.py`. Use blue slate, teal moss and silver edges
+on the ruins. Keep the torches and broken lamps cold. Warm windows mark restorations.
+Place props by bottom-centre in the `decor` dictionary in `resources/town/hosetown.tres`.
+
 | File | Size | Notes |
 |---|---|---|
 | `buildings/<id>.png`, `<id>_ruin.png` | any; now 118–168 wide, houses 82×84 | Anchored bottom-centre; the walls end 4 px above the bottom edge, below that is steps/rubble. Keep both versions the same width. Solid ground area is `footprint` in the building's `.tres` |
+| `flagstones.png`, `road.png` | 320×240, 128×96 | Repeat on both axes |
+| `skyline.png` | 1248×160 | North parapet, sky and distant keep. The camera uses the texture height |
+| `plaza.png` | 184×104 | Centred on the crossroads |
+| `broken_lamp.png`, `unlit_torch.png` | 42×62, 22×37 | Unlit street fixtures |
+| `broken_cart.png`, `broken_crate.png` | 76×44, 44×32 | Wreckage |
+| `banner_tower.png`, `ruined_wall.png` | 80×86, 80×46 | Remains of the town walls |
 | `portal.png` | 72×80 × 8 frames | Looping swirl |
 | `portal_awaken.png` | 72×80 × 8 frames | Dormant (first frame) to fully open; lines up with `portal.png` |
 | `quest_arrow.png` | 13×13 | Points down at whoever has something new to say |

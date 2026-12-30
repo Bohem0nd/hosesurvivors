@@ -63,13 +63,13 @@ func _ready() -> void:
 	var ground := TownGround.new()
 	ground.z_index = -10
 	add_child(ground)
-	ground.setup(town, _entities, hero.solids)
+	ground.setup(town, _entities, hero)
 
 	camera = GameCamera.new()
 	add_child(camera)
 	var margin := 40.0
 	camera.limit_left = int(town.bounds.position.x - margin)
-	camera.limit_top = int(town.bounds.position.y - margin)
+	camera.limit_top = int(town.bounds.position.y - TownGround.SKYLINE.get_height() + 10)
 	camera.limit_right = int(town.bounds.end.x + margin)
 	camera.limit_bottom = int(town.bounds.end.y + margin)
 	camera.target = hero

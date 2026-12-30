@@ -5,7 +5,9 @@ extends Node
 
 signal finished
 
-const CHURCH_VIEW := Vector2(0, -170)
+## The moonlit keep on the skyline; the pan down passes the church and Hósi.
+const KEEP_VIEW := Vector2(0, -340)
+const DUST := Color("8b97b4")
 const PORTAL_VIEW := Vector2(0, 0)
 ## Seconds in the air, and how high above a straight line from ring to ground.
 const FLIGHT := 0.8
@@ -23,14 +25,14 @@ func play(hub: TownHub) -> void:
 	hub.hero.visible = false
 	hub.portal.opening = 0.0
 	hub.camera.target = null
-	hub.camera.position = CHURCH_VIEW
+	hub.camera.position = KEEP_VIEW
 	hub.hud.set_cinematic(true)
 	hub.hud.announce("HOSETOWN", "What is left of it.")
 	AudioManager.stop_music()
 
 	_tween = create_tween()
 	_tween.tween_interval(2.8)
-	_tween.tween_property(hub.camera, "position", PORTAL_VIEW, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_property(hub.camera, "position", PORTAL_VIEW, 3.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_interval(1.1)
 	_tween.tween_callback(AudioManager.play.bind(&"boss_intro"))
 	_tween.tween_method(_stir, 0.0, 1.0, 1.7)
@@ -78,9 +80,9 @@ func _stir(t: float) -> void:
 		var angle := randf() * TAU
 		_hub.particles.burst(_hub.portal.eye() + Vector2.from_angle(angle) * 29.0, 3,
 				UiTheme.WATER_LIGHT, 20.0, 70.0, 0.4, 1.0, Vector2.from_angle(angle), 1.6)
-	if randf() < 0.3:  # sand shaken off the ring
+	if randf() < 0.3:  # dust shaken off the ring
 		_hub.particles.emit(_hub.portal.eye() + Vector2(randf_range(-30, 30), randf_range(-26, 26)),
-				Vector2(0, 40), 0.6, Color("c49c6c"), 1.0)
+				Vector2(0, 40), 0.6, DUST, 1.0)
 
 
 func _open(t: float) -> void:
@@ -122,13 +124,13 @@ func _fly(t: float) -> void:
 func _land() -> void:
 	_hub.hero.lie_down()
 	_hub.camera.shake(6.0)
-	_hub.rings.ring(_landing, 4.0, 40.0, 0.4, Color("d8b88c"), 2.0)
+	_hub.rings.ring(_landing, 4.0, 40.0, 0.4, DUST.lightened(0.3), 2.0)
 	_hub.rings.puddle(_landing, 22.0, 3.0, Color(UiTheme.WATER, 0.6))
-	_hub.particles.burst(_landing, 24, Color("c49c6c"), 30.0, 120.0, 0.6, 2.0)
+	_hub.particles.burst(_landing, 24, DUST, 30.0, 120.0, 0.6, 2.0)
 	AudioManager.play(&"boss_attack")
 
 
 func _get_up() -> void:
 	_hub.hero.stand_up()
-	_hub.particles.burst(_landing, 8, Color("c49c6c"), 10.0, 40.0, 0.5, 1.0)
+	_hub.particles.burst(_landing, 8, DUST, 10.0, 40.0, 0.5, 1.0)
 	AudioManager.play(&"ui_move")
