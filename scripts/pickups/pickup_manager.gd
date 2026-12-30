@@ -1,6 +1,6 @@
 class_name PickupManager
 extends Node2D
-## XP droplets, coins, healing cans, magnets and supply crates.
+## XP droplets, coins, healing cans, magnets, supply crates and quest items.
 ## Pickups idle until the player's pickup radius touches them, then home in.
 ## Only the ones in motion are updated every frame; the hundreds lying around are
 ## checked against the player in rotation.
@@ -23,6 +23,8 @@ const PICKUP_DELAY := 0.15
 const IDLE_STAGGER := 4
 
 var ctx: GameContext
+## What a QUEST pickup looks like in this run.
+var quest_texture: Texture2D
 var active: Array[Pickup] = []
 var _moving: Array[Pickup] = []
 var _clock: float = 0.0
@@ -91,15 +93,17 @@ func _texture_for(kind: Pickup.Kind, value: float) -> Texture2D:
 			return TEX_CRATE
 		Pickup.Kind.MAGNET:
 			return TEX_MAGNET
+		Pickup.Kind.QUEST:
+			return quest_texture
 	if value >= 20.0:
 		return TEX_XP_LARGE
 	return TEX_XP_MEDIUM if value >= 4.0 else TEX_XP_SMALL
 
 
-## Pulls every XP droplet on the map to the player.
+## Pulls every XP droplet, coin and quest item on the map to the player.
 func attract_all() -> void:
 	for p in active:
-		if p.kind == Pickup.Kind.XP or p.kind == Pickup.Kind.COIN:
+		if p.kind in [Pickup.Kind.XP, Pickup.Kind.COIN, Pickup.Kind.QUEST]:
 			p.attracted = true
 			_set_moving(p)
 
@@ -169,6 +173,9 @@ func _collect(p: Pickup) -> void:
 		Pickup.Kind.CRATE:
 			AudioManager.play(&"crate_open")
 			Events.crate_collected.emit()
+		Pickup.Kind.QUEST:
+			AudioManager.play(&"crate_open")
+			Events.quest_item_collected.emit()
 	var last: Pickup = active[active.size() - 1]
 	active[p.index] = last
 	last.index = p.index

@@ -9,7 +9,9 @@ extends Node
 ##
 ## For the hub (--scene=res://scenes/town.tscn): --coins=N, --restore=all or a list of
 ## building ids, --town-at=x,y to place the hero, --open=portal, menu or a building id,
-## --first-visit to see the intro.
+## --first-visit to see the intro, --before-hosi for the state right after it,
+## --open=hosi for the first talk or --open=book for the quest log. --talk-from=N starts
+## the first talk at its Nth step.
 ##
 ## --hero=<character id> picks the hero, in the hub and in a run.
 ##
@@ -29,6 +31,7 @@ var shot_index := 0
 var pause_at_end := false
 var town_at := Vector2.INF
 var town_open := ""
+var talk_from := -1
 var hub: TownHub
 
 
@@ -37,6 +40,8 @@ func _ready() -> void:
 	SaveManager.persist = false
 	SaveManager.load_game()
 	SaveManager.data["town_visited"] = true
+	SaveManager.data["met_hosi"] = true
+	Quests.start(Quests.ALL[0])
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--scene="):
 			scene_path = arg.get_slice("=", 1)
@@ -75,6 +80,13 @@ func _ready() -> void:
 			town_open = arg.get_slice("=", 1)
 		elif arg == "--first-visit":
 			SaveManager.data["town_visited"] = false
+			SaveManager.data["met_hosi"] = false
+			SaveManager.data["quests"] = {}
+		elif arg == "--before-hosi":
+			SaveManager.data["met_hosi"] = false
+			SaveManager.data["quests"] = {}
+		elif arg.begins_with("--talk-from="):
+			talk_from = int(arg.get_slice("=", 1))
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	(func() -> void: get_tree().current_scene = null).call_deferred()
 
@@ -125,6 +137,19 @@ func _open_in_town() -> void:
 			hub.portal.interact(hub)
 		"menu":
 			hub.open_menu()
+		"saves":
+			hub.open_panel(SavesPanel.new(SavesPanel.Mode.SAVE))
+		"book":
+			hub.quest_book.interact(hub)
+		"hosi":
+			hub.hosi.interact(hub)
+			if talk_from >= 0:
+				hub.hero.position = hub.hosi.position + HosiEncounter.CLOSER
+				hub.camera.position = hub.hosi.position + HosiEncounter.VIEW
+				var talk := hub.panel as DialoguePanel
+				talk._index = talk_from - 1
+				talk._busy = false
+				talk._next()
 		_:
 			for building in hub.buildings:
 				if String(building.data.id) == town_open:

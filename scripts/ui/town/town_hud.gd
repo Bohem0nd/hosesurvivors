@@ -8,10 +8,16 @@ signal menu_pressed
 
 const SPEECH_TIME := 5.0
 
+const BAR_HEIGHT := 34.0
+
+var _status: PanelContainer
+var _bars: Array[ColorRect] = []
+var _flash: ColorRect
 var _coins: Label
 var _progress: Label
 var _council: Label
 var _goal: Label
+var _quest: Label
 var _prompt: Button
 var _menu: Button
 var _speech: PanelContainer
@@ -33,18 +39,35 @@ func _ready() -> void:
 	root.theme = UiTheme.theme  # themes do not propagate through CanvasLayers
 	add_child(root)
 
-	var status := PanelContainer.new()
-	status.position = Vector2(6, 6)
-	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(status)
+	_flash = ColorRect.new()
+	_flash.color = Color(UiTheme.WATER_LIGHT, 0.0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(_flash)
+	for preset: Control.LayoutPreset in [Control.PRESET_TOP_WIDE, Control.PRESET_BOTTOM_WIDE]:
+		var bar := ColorRect.new()
+		bar.color = Color.BLACK
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.visible = false
+		bar.set_anchors_preset(preset)
+		bar.offset_bottom = BAR_HEIGHT if preset == Control.PRESET_TOP_WIDE else 0.0
+		bar.offset_top = 0.0 if preset == Control.PRESET_TOP_WIDE else -BAR_HEIGHT
+		root.add_child(bar)
+		_bars.append(bar)
+
+	_status = PanelContainer.new()
+	_status.position = Vector2(6, 6)
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_status)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
-	status.add_child(v)
+	_status.add_child(v)
 	_coins = UiTheme.label("", 8, UiTheme.BRASS, true)
 	_progress = UiTheme.label("")
 	_council = UiTheme.label("")
 	_goal = UiTheme.label("", 8, UiTheme.WATER_LIGHT)
-	for label: Label in [_coins, _progress, _council, _goal]:
+	_quest = UiTheme.label("", 8, UiTheme.BRASS)
+	for label: Label in [_coins, _progress, _council, _goal, _quest]:
 		v.add_child(label)
 
 	_menu = _button(root, "MENU", menu_pressed)
@@ -100,13 +123,35 @@ func _process(delta: float) -> void:
 
 
 func refresh() -> void:
+	var met: bool = SaveManager.data["met_hosi"]
+	for label: Label in [_coins, _progress, _council]:
+		label.visible = met  # nobody has told him about any of this yet
+	var quest := Quests.current()
+	_quest.visible = quest != null or not met
+	_quest.text = "QUEST: %s" % quest.title.to_upper() if quest != null else "Talk to the stranger by the church."
 	_coins.text = "%d HOSE COINS" % SaveManager.get_coins()
 	_progress.text = "TOWN  %d/%d" % [Town.restored_count(), Town.data.buildings.size()]
 	_council.text = "COUNCIL OF HOSE  %d/%d" % [Town.seated_count(), Town.data.roster.size()]
 	var goal := Town.next_goal()
-	_goal.visible = goal != null
+	_goal.visible = goal != null and met
 	if goal != null:
 		_goal.text = "NEXT: %s  (%d)" % [goal.display_name.to_upper(), Town.next_tier(goal).cost]
+	_status.reset_size()
+
+
+## Black bars and nothing but a SKIP button.
+func set_cinematic(on: bool) -> void:
+	_status.visible = not on
+	_menu.visible = not on
+	for bar in _bars:
+		bar.visible = on
+	set_prompt("SKIP" if on else "")
+
+
+## Lights up the whole screen for a moment.
+func flash(strength: float = 0.85) -> void:
+	_flash.color.a = strength
+	create_tween().tween_property(_flash, "color:a", 0.0, 0.5)
 
 
 func set_prompt(text: String) -> void:

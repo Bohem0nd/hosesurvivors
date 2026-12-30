@@ -15,29 +15,31 @@ var quest_book: TownGuide
 var focus: TownObject
 var panel: TownPanel
 
-var _camera: GameCamera
+var camera: GameCamera
+var rings: RingField
+var particles: ParticleField
+
 var _entities: Node2D
-var _rings: RingField
-var _particles: ParticleField
-var _intro: Tween
+## The opening cutscene while it plays.
+var _arrival: ArrivalScene
 
 
 func _ready() -> void:
 	var town := Town.data
-	_rings = RingField.new()
-	_rings.z_index = -5
-	add_child(_rings)
+	rings = RingField.new()
+	rings.z_index = -5
+	add_child(rings)
 	_entities = Node2D.new()
 	_entities.y_sort_enabled = true
 	add_child(_entities)
-	_particles = ParticleField.new()
-	_particles.z_index = 3
-	add_child(_particles)
+	particles = ParticleField.new()
+	particles.z_index = 3
+	add_child(particles)
 
 	hero = TownHero.new()
 	hero.position = town.spawn_point
 	_entities.add_child(hero)
-	hero.setup(PortalPanel.last_character(), town.bounds)
+	hero.setup(PortalPanel.last_character(), town.bounds, SaveManager.data["met_hosi"])
 
 	portal = TownPortal.new()
 	portal.position = Vector2(0, 12)
@@ -63,33 +65,40 @@ func _ready() -> void:
 	add_child(ground)
 	ground.setup(town, _entities, hero.solids)
 
-	_camera = GameCamera.new()
-	add_child(_camera)
+	camera = GameCamera.new()
+	add_child(camera)
 	var margin := 40.0
-	_camera.limit_left = int(town.bounds.position.x - margin)
-	_camera.limit_top = int(town.bounds.position.y - margin)
-	_camera.limit_right = int(town.bounds.end.x + margin)
-	_camera.limit_bottom = int(town.bounds.end.y + margin)
-	_camera.target = hero
-	_camera.position = hero.position
-	_camera.make_current()
+	camera.limit_left = int(town.bounds.position.x - margin)
+	camera.limit_top = int(town.bounds.position.y - margin)
+	camera.limit_right = int(town.bounds.end.x + margin)
+	camera.limit_bottom = int(town.bounds.end.y + margin)
+	camera.target = hero
+	camera.position = hero.position
+	camera.make_current()
 
 	add_child(TouchControls.new())
 	hud = TownHud.new()
 	add_child(hud)
-	hud.interact_pressed.connect(use_focus)
+	hud.interact_pressed.connect(_interact)
 	hud.menu_pressed.connect(open_menu)
 	hud.refresh()
 
 	Events.building_restored.connect(_on_building_restored)
+	if not SaveManager.data["town_visited"]:
+		_arrival = ArrivalScene.new()
+		add_child(_arrival)
+		_arrival.finished.connect(_on_arrival_finished)
+		_arrival.play(self)
+		return
 	AudioManager.play_music(town.music)
-	if SaveManager.data["town_visited"]:
+	hosi.set_marked(not SaveManager.data["met_hosi"])
+	if SaveManager.data["met_hosi"]:
 		hud.announce(town.display_name.to_upper(), "%d of %d buildings restored" % [Town.restored_count(), town.buildings.size()])
-	else:
-		_play_intro()
 
 
 func _process(_delta: float) -> void:
+	if panel != null or _arrival != null:
+		return
 	var nearest: TownObject = null
 	if hero.can_move:
 		var best := REACH
@@ -106,13 +115,20 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact"):
 		get_viewport().set_input_as_handled()
-		if _intro != null:
-			_end_intro()
-		else:
-			use_focus()
+		_interact()
 	elif event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		open_menu()
+		if _arrival != null:
+			_arrival.finish()
+		else:
+			open_menu()
+
+
+func _interact() -> void:
+	if _arrival != null:
+		_arrival.finish()
+	else:
+		use_focus()
 
 
 func use_focus() -> void:
@@ -121,7 +137,9 @@ func use_focus() -> void:
 
 
 func open_menu() -> void:
-	open_panel(TownMenu.new())
+	var menu := TownMenu.new()
+	menu.save_pressed.connect(func() -> void: open_panel(SavesPanel.new(SavesPanel.Mode.SAVE)))
+	open_panel(menu)
 
 
 func open_panel(p_panel: TownPanel) -> void:
@@ -142,6 +160,8 @@ func _on_panel_closed() -> void:
 
 
 func _objects() -> Array:
+	if not SaveManager.data["met_hosi"]:
+		return [portal, hosi]  # the rest means nothing to him yet
 	var all: Array = [portal, hosi, quest_book]
 	all.append_array(buildings)
 	all.append_array(npcs)
@@ -178,11 +198,11 @@ func _on_building_restored(data: BuildingData) -> void:
 	_place_npcs()
 	hud.refresh()
 	AudioManager.play(&"evolution")
-	_camera.shake(5.0)
+	camera.shake(5.0)
 	var middle := data.position - Vector2(0, 30)
-	_rings.ring(data.position, 10.0, 130.0, 0.8, UiTheme.WATER_LIGHT, 3.0)
-	_particles.burst(middle, 70, UiTheme.WATER, 40.0, 220.0, 1.0, 2.0)
-	_particles.burst(middle, 40, UiTheme.BRASS, 30.0, 160.0, 1.2, 2.0)
+	rings.ring(data.position, 10.0, 130.0, 0.8, UiTheme.WATER_LIGHT, 3.0)
+	particles.burst(middle, 70, UiTheme.WATER, 40.0, 220.0, 1.0, 2.0)
+	particles.burst(middle, 40, UiTheme.BRASS, 30.0, 160.0, 1.2, 2.0)
 	if data.kind == BuildingData.Kind.HOME and council_whole:
 		hud.announce("THE COUNCIL IS WHOLE", "All seven seats are filled. The Council of Hose is restored.")
 	elif data.kind == BuildingData.Kind.HOME:
@@ -191,25 +211,26 @@ func _on_building_restored(data: BuildingData) -> void:
 		hud.announce("RESTORED", "%s stands again." % data.display_name)
 
 
-# --- First visit -------------------------------------------------------------
+# --- The story so far ----------------------------------------------------------
 
-## Pans from the ruined church down to the portal, once ever.
-func _play_intro() -> void:
+func _on_arrival_finished() -> void:
+	_arrival = null
 	SaveManager.data["town_visited"] = true
 	SaveManager.save_game()
-	hero.can_move = false
-	_camera.target = null
-	_camera.position = Vector2(0, -190)
-	hud.announce("HOSETOWN", "What is left of it.")
-	_intro = create_tween()
-	_intro.tween_interval(1.8)
-	_intro.tween_property(_camera, "position", hero.position, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_intro.tween_callback(_end_intro)
+	hosi.set_marked(true)
+	hud.announce("WHERE AM I?", "There is someone by the church, to the north.")
 
 
-func _end_intro() -> void:
-	_intro.kill()
-	_intro = null
-	_camera.target = hero
-	hero.can_move = true
-	hud.announce("REBUILD HOSETOWN", "Walk north to meet Hósi by the church.")
+func meet_hosi() -> void:
+	var encounter := HosiEncounter.new()
+	add_child(encounter)
+	encounter.play(self)
+
+
+## Glides the camera back to the hero, who can already walk on.
+func follow_hero() -> void:
+	var from := camera.position
+	var glide := create_tween()
+	glide.tween_method(func(t: float) -> void: camera.position = from.lerp(hero.position, t), 0.0, 1.0, 0.7) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	glide.tween_callback(func() -> void: camera.target = hero)

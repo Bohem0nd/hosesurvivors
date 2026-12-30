@@ -6,6 +6,7 @@ func _fresh(coins: int = 0) -> void:
 	SaveManager.data = SaveManager._defaults()
 	SaveManager.data["coins"] = coins
 	SaveManager.data["town_visited"] = true
+	SaveManager.data["met_hosi"] = true
 
 
 func _make_hub() -> TownHub:
@@ -186,18 +187,152 @@ func test_portal_selection() -> void:
 	await _free_hub(hub)
 
 
-func test_first_visit_intro_plays_once() -> void:
-	_fresh()
-	SaveManager.data["town_visited"] = false
+func test_arrival_plays_once_and_can_be_skipped() -> void:
+	SaveManager.data = SaveManager._defaults()
 	var hub := _make_hub()
-	check(not hub.hero.can_move, "hero waits during the intro")
+	check(not hub.hero.can_move and not hub.hero.visible, "Jon has not arrived yet")
+	check_eq(hub.portal.opening, 0.0, "the portal is dormant")
 	hub._unhandled_input(_press(&"interact"))
-	check(hub.hero.can_move and hub.panel == null, "interact skips it")
-	await _free_hub(hub)
-	SaveManager.data["town_visited"] = true
+	check(hub.hero.can_move and hub.hero.visible and hub.panel == null, "interact skips it")
+	check_eq(hub.portal.opening, 1.0, "the portal works now")
+	check_eq(hub.hero.position, Town.data.spawn_point, "he lies where he was thrown")
+	check(SaveManager.data["town_visited"], "remembered")
+	hub.queue_free()
+	await tree.process_frame
 	hub = _make_hub()
-	check(hub.hero.can_move, "no intro the second time")
+	check(hub.hero.can_move, "no cutscene the second time")
+	check(hub.hosi._arrow.visible, "the arrow still points at Hósi")
 	await _free_hub(hub)
+
+
+func test_arrival_plays_through() -> void:
+	SaveManager.data = SaveManager._defaults()
+	var hub := _make_hub()
+	for i in 60 * 20:
+		await tree.process_frame
+		if hub.hero.can_move:
+			break
+	check(hub.hero.can_move, "the cutscene ends by itself")
+	check_eq(hub.hero.position, Town.data.spawn_point, "thrown clear of the portal")
+	check_eq(hub.hero._body.rotation, 0.0, "back on his feet")
+	check_eq(hub.hero._body.texture, hub.hero.data.unarmed_sheet, "without a hose")
+	check(hub.hud._status.visible, "the HUD is back")
+	check(hub.hosi._arrow.visible, "an arrow points at Hósi")
+	hub.portal.interact(hub)
+	check(hub.panel == null, "no runs before he has a hose")
+	hub.hero.position = hub.quest_book.position + Vector2(20, 4)
+	await tree.process_frame
+	check(hub.focus != hub.quest_book, "the book can wait")
+	await _free_hub(hub)
+
+
+## Talks to Hósi for the first time, returning the open conversation.
+func _meet(hub: TownHub) -> DialoguePanel:
+	hub.hero.position = hub.hosi.position + Vector2(0, 14)
+	await tree.process_frame
+	check_eq(hub.focus, hub.hosi, "Hósi is in reach")
+	hub.use_focus()
+	return hub.panel as DialoguePanel
+
+
+func _check_after_meeting(hub: TownHub) -> void:
+	check(hub.panel == null and not tree.paused and hub.hero.can_move, "back in control")
+	check_eq(hub.process_mode, Node.PROCESS_MODE_INHERIT, "the town pauses with its panels again")
+	check_eq(hub.hero._body.texture, hub.hero.data.sprite_sheet, "wielding the hose")
+	check(SaveManager.data["met_hosi"], "meeting Hósi counts")
+	check(Quests.is_active(Quests.find(&"the_last_shopkeeper")), "the first quest is on")
+	check(not hub.hosi._arrow.visible, "the arrow is gone")
+
+
+func test_first_encounter_word_for_word() -> void:
+	_fresh()
+	SaveManager.data["met_hosi"] = false
+	var hub := _make_hub()
+	var talk := await _meet(hub)
+	check(talk != null and tree.paused, "the conversation opens")
+	var lines := 0
+	var cards: Array[String] = []
+	var seen := -1
+	for i in 60 * 60:
+		if hub.panel == null:
+			break
+		await tree.process_frame
+		if talk._busy or talk._index == seen:
+			talk._age = 1.0
+			talk.advance()
+			continue
+		seen = talk._index
+		var step := talk._steps[seen]
+		if step.kind == DialogueData.Kind.CARD:
+			cards.append(step.fields[1])
+			if cards.size() == 1:
+				check_eq(hub.hero._body.texture, hub.hero.data.sprite_sheet, "the hose is in his hands by its card")
+		elif step.kind == DialogueData.Kind.LINE:
+			lines += 1
+			check(talk._portrait.texture != null and talk._name.text != "", "portrait and name shown")
+			check_eq(talk._text.text, step.text, "the line is shown")
+			check(talk._text.get_minimum_size().y <= 76.0, "line fits the box: %s" % step.text)
+			if cards.is_empty():
+				check(hub.hero._body.texture == hub.hero.data.unarmed_sheet, "unarmed until then")
+			check(step.who != &"JON" or cards.has("JON HOSE"), "no name before he is given one")
+	check_eq(cards, ["THE HOSE", "JON HOSE", "THE LAST SHOPKEEPER"] as Array[String], "cards in order")
+	check_eq(lines, 76, "every line is spoken")
+	_check_after_meeting(hub)
+	await _free_hub(hub)
+
+
+func test_first_encounter_can_be_skipped() -> void:
+	_fresh()
+	SaveManager.data["met_hosi"] = false
+	var hub := _make_hub()
+	var talk := await _meet(hub)
+	talk.skip()
+	check_eq(talk._index, 0, "not while someone is walking")
+	for i in 240:
+		await tree.process_frame
+		if not talk._busy:
+			break
+	talk.skip()
+	check_eq(talk._index, 1, "asks first")
+	talk.skip()
+	check(talk._card.visible and talk._card_labels[1].text == "THE LAST SHOPKEEPER", "straight to the quest")
+	talk._age = 1.0
+	talk.advance()
+	_check_after_meeting(hub)
+	await _free_hub(hub)
+
+
+func _quest_items(game: Game) -> Array[Pickup]:
+	return game.ctx.pickups.active.filter(func(p: Pickup) -> bool: return p.kind == Pickup.Kind.QUEST)
+
+
+func test_quest_item_is_found_in_the_wastelands() -> void:
+	_fresh()
+	var quest := Quests.find(&"the_last_shopkeeper")
+	Quests.start(quest)
+	var game := make_game()
+	var at := game.ctx.player.position + Vector2(300, 0)
+	var grunt := EnemyData.new()
+	var elite := EnemyData.new()
+	elite.tier = EnemyData.Tier.ELITE
+	Events.enemy_killed.emit(grunt, at)
+	check_eq(_quest_items(game).size(), 0, "normal enemies have nothing")
+	Events.enemy_killed.emit(elite, at)
+	Events.enemy_killed.emit(elite, at)
+	check_eq(_quest_items(game).size(), 1, "the first elite drops it, once")
+	check(_quest_items(game)[0].texture == quest.item_texture, "it looks like the tools")
+	game.ctx.player.position = _quest_items(game)[0].position
+	for i in 120:
+		await tree.process_frame
+		if Quests.is_done(quest):
+			break
+	check(Quests.is_done(quest), "picking it up completes the quest")
+	await free_game(game)
+	game = make_game()
+	Events.enemy_killed.emit(elite, at)
+	check_eq(_quest_items(game).size(), 0, "nothing left to find next time")
+	await free_game(game)
+	_fresh()
 
 
 func test_church_guide_and_quest_book() -> void:
@@ -211,8 +346,6 @@ func test_church_guide_and_quest_book() -> void:
 		check(hub.panel is GuidePanel and tree.paused, "guide panel pauses town")
 		check_eq((hub.panel as GuidePanel).is_book, object.is_book, "correct page")
 		hub.panel.close()
-		if object == hub.hosi:
-			check(SaveManager.data["met_hosi"], "meeting Hósi counts")
 	hub.hero.position = Town.find(&"church").position + Vector2(0, 10)
 	await tree.process_frame
 	check(hub.focus is TownBuilding, "church entrance remains accessible")

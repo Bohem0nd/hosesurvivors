@@ -27,9 +27,9 @@ static func sfx_controls() -> HBoxContainer:
 		var percent := clampi(roundi(SaveManager.get_setting("sfx_volume", 0.5) * 100) + step, 0, 100)
 		label.text = "SFX %d%%" % percent if percent > 0 else "SFX OFF"
 		if step != 0:
-			SaveManager.data["settings"]["sfx_volume"] = percent / 100.0
+			SaveManager.settings["sfx_volume"] = percent / 100.0
 			AudioManager.apply_volume()
-			SaveManager.save_game()
+			SaveManager.save_settings()
 	row.add_child(button("-", adjust.bind(-10), 32))
 	row.add_child(label)
 	row.add_child(button("+", adjust.bind(10), 32))

@@ -119,15 +119,12 @@ func aim_hose(angle: float) -> void:
 	_aim = angle
 	if absf(cos(angle)) > FLIP_DEADZONE:
 		_body.flip_h = cos(angle) < 0.0
-	var elevation := asin(sin(angle)) / PI + 0.5    # 0 = up, 1 = down
-	_body.frame_coords.y = roundi(elevation * (data.aim_rows - 1))
+	_body.frame_coords.y = data.aim_row(angle)
 
 
 ## Tip of the drawn nozzle, in world space.
 func muzzle_position() -> Vector2:
-	var elevation := asin(sin(_aim))
-	var tip := data.aim_pivot.lerp(data.aim_pivot_steep, absf(sin(elevation))) \
-			+ Vector2.from_angle(elevation) * data.muzzle_length
+	var tip := data.nozzle_tip(_aim)
 	if _body.flip_h:
 		tip.x = -tip.x
 	return position + tip

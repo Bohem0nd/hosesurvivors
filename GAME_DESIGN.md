@@ -177,8 +177,13 @@ the Holy Hose, Hólmsheiði Prison, Stockholm+ Hotel, The HoseZone Layer, The Fi
 
 **Hosetown** is the hub between runs and the frame for all meta progression. On the
 first visit everything is a ruin except the portal in the middle. Hose Coins earned in
-runs pay for restorations; a winning run earns roughly 500. Progress is kept in
-`user://save.json`.
+runs pay for restorations; a winning run earns roughly 500. Progress is kept in one of
+five save slots.
+
+**Opening:** the portal has been dormant for ages when it bursts open and throws out a man
+without a hose, a name or a memory. Hósi Hjálparálfur, caretaker of Hosetown, gives him all he
+has: the hose, the name Jon Hose, and a first quest, **The Last Shopkeeper**: recover Beggo's
+tools from the Dry Wastelands (dropped by the first elite or boss beaten there).
 
 - **Houses** (7): restoring one brings its hero back to town, fills their seat on the
   **Council of Hose** and unlocks them as a playable hero (once their kit is built).
