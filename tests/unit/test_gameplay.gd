@@ -1,7 +1,7 @@
 extends TestSuite
 
 const DRY_ONE := "res://resources/enemies/dry_one.tres"
-const BUREAUCRAT := "res://resources/enemies/bureaucrat.tres"
+const WELLKEEPER := "res://resources/enemies/wellkeeper.tres"
 
 
 func test_weapon_stats_follow_levels_and_player_stats() -> void:
@@ -41,7 +41,7 @@ func test_enemy_damage_kill_and_rewards() -> void:
 func test_shield_absorbs_then_breaks() -> void:
 	var game := make_game()
 	var ctx := game.ctx
-	var elite := ctx.enemies.spawn(load(BUREAUCRAT), Vector2(300, 0))
+	var elite := ctx.enemies.spawn(load(WELLKEEPER), Vector2(300, 0))
 	var hp := elite.hp
 	ctx.enemies.damage(elite, elite.shield - 5.0)
 	check_near(elite.hp, hp, "shield soaks damage")
@@ -57,8 +57,8 @@ func test_horde_bookkeeping_survives_kills_and_respawns() -> void:
 	var ctx := game.ctx
 	game.director.set_process(false)
 	ctx.player.weapons.set_active(false)
-	var types: Array[EnemyData] = [load(DRY_ONE), load(BUREAUCRAT),
-			load("res://resources/enemies/thirsty.tres"), load("res://resources/enemies/corrupted_meme.tres")]
+	var types: Array[EnemyData] = [load(DRY_ONE), load(WELLKEEPER),
+			load("res://resources/enemies/thirsty.tres"), load("res://resources/enemies/mirage.tres")]
 	# Away from the loot: a level-up or crate screen would pause the game.
 	ctx.player.position = Vector2(0, 500)
 	seed(9)
@@ -163,6 +163,35 @@ func test_stage_data_is_sane() -> void:
 		has_elite = has_elite or event.enemy.tier == EnemyData.Tier.ELITE
 	check(types.size() >= 3, "at least three basic enemy archetypes")
 	check(has_elite, "has an elite event")
+
+
+func test_wastelands_enemy_sheets() -> void:
+	var stage: StageData = load("res://resources/stages/dry_wastelands.tres")
+	var roster := {stage.final_boss.id: stage.final_boss}
+	for wave in stage.waves:
+		roster[wave.enemy.id] = wave.enemy
+	for event in stage.events:
+		roster[event.enemy.id] = event.enemy
+	var expected := {
+		&"dry_one": Vector2i(16, 16), &"tumblehose": Vector2i(16, 16),
+		&"thirsty": Vector2i(16, 16), &"mirage": Vector2i(16, 16),
+		&"silt_ram": Vector2i(20, 21), &"wellkeeper": Vector2i(20, 25),
+		&"great_drying": Vector2i(64, 64),
+	}
+	check_eq(roster.size(), expected.size(), "Wastelands roster size")
+	for id in expected:
+		var enemy: EnemyData = roster.get(id)
+		check(enemy != null and enemy.texture != null, "%s has a sheet" % id)
+		if enemy == null or enemy.texture == null:
+			continue
+		check_eq(enemy.hframes, 2, "%s frame count" % id)
+		var size: Vector2i = expected[id]
+		var sheet := enemy.texture.get_image()
+		check_eq(sheet.get_size(), Vector2i(size.x * 2, size.y), "%s sheet size" % id)
+		var first := sheet.get_region(Rect2i(Vector2i.ZERO, size))
+		var second := sheet.get_region(Rect2i(Vector2i(size.x, 0), size))
+		check(not first.is_invisible() and not second.is_invisible(), "%s visible frames" % id)
+		check(first.get_data() != second.get_data(), "%s distinct frames" % id)
 
 
 ## Spawns per second summed over every wave active at time `t`, optionally weighted by enemy health.

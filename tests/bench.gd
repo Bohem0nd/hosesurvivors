@@ -11,8 +11,8 @@ extends Node
 ##
 ##   script  all _process callbacks        draw  _draw callbacks + render submission
 
-const ENEMIES: Array[String] = ["dry_one", "dry_one", "unregistered_hours", "thirsty",
-		"corrupted_meme", "outlook_demon"]
+const ENEMIES: Array[String] = ["dry_one", "dry_one", "tumblehose", "thirsty",
+		"mirage", "silt_ram"]
 const WARMUP := 120
 
 var counts: Array[int] = [150, 450, 1000]
