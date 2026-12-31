@@ -17,3 +17,12 @@ extends Resource
 @export var site: Vector2
 ## Written on the sign beside it.
 @export_multiline var sign_text: String
+## Tyre tracks lead from the start past each of these, in order, to the site.
+@export var clues: Array[QuestClue] = []
+
+@export_group("Fight")
+## Spread evenly over the digging; their `time` is not used.
+@export var ambushes: Array[StageEvent] = []
+## Rises from the debris once it is all cleared, and carries the item.
+@export var guardian: EnemyData
+@export var guardian_subtitle: String

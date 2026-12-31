@@ -14,4 +14,6 @@ var camera: GameCamera
 var hazards: Node2D
 ## Beggo's truck; null on maps without one.
 var wreck: TruckWreck
+## Tyre tracks to it; null unless its quest is on.
+var trail: QuestTrail
 var stage: StageData

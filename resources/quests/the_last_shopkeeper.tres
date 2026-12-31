@@ -1,7 +1,67 @@
-[gd_resource type="Resource" script_class="QuestData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="QuestData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pickups/beggos_tools.png" id="1"]
+[ext_resource type="Script" path="res://scripts/data/quest_clue.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/data/stage_event.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/trail_tyre.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/trail_crates.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/trail_door.png" id="6"]
+[ext_resource type="Resource" path="res://resources/enemies/tumblehose.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/enemies/dry_one.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/enemies/thirsty.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/enemies/scrapheap.tres" id="10"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2")
+title = "A Spare Tyre"
+position = Vector2(-1000, -650)
+texture = ExtResource("4")
+note = "Spare tyre. Slightly chewed. 5 coins.
+Buyer collects. Seller is leaving north-east, quickly."
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2")
+title = "Lost Stock"
+position = Vector2(-350, -1800)
+texture = ExtResource("5")
+note = "Moving sale! Everything must go, because it is slowing me down.
+Business continues to the east."
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("2")
+title = "The Driver's Door"
+position = Vector2(950, -1950)
+texture = ExtResource("6")
+note = "If found, please return this door to the red truck, north-east of here.
+A handling tax applies."
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("3")
+enemy = ExtResource("7")
+count = 16
+pattern = 1
+announcement = "LOOSE CARGO"
+subtitle = "The debris had tenants."
+sfx = &"elite_intro"
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("3")
+enemy = ExtResource("8")
+count = 24
+pattern = 1
+announcement = "BURIED ON PURPOSE"
+subtitle = "The Dry Ones want it left that way."
+sfx = &"elite_intro"
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("3")
+enemy = ExtResource("9")
+count = 14
+pattern = 1
+announcement = "LAST CUSTOMERS"
+subtitle = "The Thirsty would like a refund."
+sfx = &"elite_intro"
 
 [resource]
 script = ExtResource("0")
@@ -11,6 +71,10 @@ objective = "Enter the Dry Wastelands and recover Beggo's tools."
 item_name = "Beggo's Tools"
 item_texture = ExtResource("1")
 stage_id = &"dry_wastelands"
-site = Vector2(900, -330)
+site = Vector2(1900, -2850)
 sign_text = "Somebody get this Beggo out of here!
 -F"
+clues = Array[ExtResource("2")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+ambushes = Array[ExtResource("3")]([SubResource("a0"), SubResource("a1"), SubResource("a2")])
+guardian = ExtResource("10")
+guardian_subtitle = "The debris has pulled itself together."

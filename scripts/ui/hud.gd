@@ -228,6 +228,11 @@ func set_objective(text: String, at: Vector2 = Vector2.INF) -> void:
 	_marker.target = at
 
 
+## Moves the objective's arrow without touching the text.
+func point_at(at: Vector2) -> void:
+	_marker.target = at
+
+
 ## The interact button above the boss bar; an empty text hides it.
 func set_prompt(text: String) -> void:
 	if text != _prompt_text:
