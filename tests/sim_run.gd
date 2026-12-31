@@ -136,6 +136,8 @@ func _restart_check(delta: float) -> void:
 	if current != null and current.get_instance_id() != _first_game_id and current.ctx.player.input_override.is_null():
 		game = current
 		game.ctx.player.input_override = _bot_input
+		# This checks restarting, not whether the bot survives the opening.
+		game.ctx.player.invulnerable = true
 	if _restart_t > 25.0:
 		var ok: bool = current != null and current.get_instance_id() != _first_game_id \
 				and RunState.active and RunState.time > 15.0 and RunState.kills > 0 and not get_tree().paused
