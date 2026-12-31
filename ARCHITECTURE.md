@@ -178,7 +178,7 @@ two to three times slower than natively and every draw call is expensive.
 | Flat spatial grid (linked lists in packed arrays), rebuilt once per frame | `SpatialGrid` — hits, targeting, separation |
 | No physics bodies/areas at all | Circle tests against the grid |
 | Bounded neighbour checks for separation | 5 per enemy, same cell only |
-| Hard caps | 450 enemies (per stage), 900 projectiles, 700 particles, 350 XP pickups (overflow merges), 70 damage numbers, 90 rings/puddles |
+| Hard caps | 600 enemies (per stage), 900 projectiles, 700 particles, 350 XP pickups (overflow merges), 70 damage numbers, 90 rings/puddles |
 | Batched damage numbers | Hits within 0.18 s on one enemy merge into one number |
 | Enemies batch into a few draw calls | `EnemyAtlas` packs sheets, flash silhouettes and shadow into one texture at load |
 
@@ -193,7 +193,7 @@ WebGL, evolved hose, effects near their caps). Milliseconds of main-thread time 
 
 | Enemies | Before | After | Draw calls before | After |
 |---|---|---|---|---|
-| 450 (stage cap) | 17–18 | 6.7 | ~580 | ~60 |
+| 450 (stage cap then; now 600) | 17–18 | 6.7 | ~580 | ~60 |
 | 1000 | 31–33 | 9–10 | ~1240 | ~67 |
 
 Use these to compare builds, not as frame rates: they exclude the GPU's own time, and real
@@ -205,7 +205,7 @@ machines differ.
 |---|---|
 | `godot --headless --import` | Project imports and every script parses |
 | `godot --headless --fixed-fps 60 res://tests/run_tests.tscn` | Unit/integration tests (Hosetown, first encounter, save slots, touch, stats, grid, pool, health, XP curve, offers, evolution, damage, shields, pierce, pickups, armor/death, stage data) |
-| `godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- --god` | A bot plays the full 10 minutes, kills the boss, reaches the victory screen |
+| `godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- --god` | A bot plays the full 10 minutes, kills the boss, reaches the victory screen. Hits do not kill but are counted: `hurt` in the log shows how hard each stretch is |
 | `… sim_run.tscn -- --bot=idle --then-restart` | Defeat flow, then restart into a second run |
 | `godot --headless --fixed-fps 60 res://tests/bench.tscn -- --effects` | Frame cost at 150, 450 and 1000 enemies (script only when headless) |
 | `xvfb-run -a godot … res://tests/screenshot.tscn -- --scene=… --at=…` | Screenshots for visual review |

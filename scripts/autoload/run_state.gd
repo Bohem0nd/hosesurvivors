@@ -32,7 +32,7 @@ func start(p_character: CharacterData, p_stage: StageData) -> void:
 ## XP needed to go from `for_level` to the next one.
 static func xp_required(for_level: int) -> int:
 	var n := for_level - 1
-	return int(5.0 + 5.0 * n + 0.55 * n * n)
+	return int(5.0 + 5.0 * n + 0.85 * n * n)
 
 
 func add_xp(amount: int) -> void:

@@ -3,7 +3,8 @@ extends Node
 ##
 ##   godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- [--god] [--bot=kite|wander|idle] [--max-time=900] [--seed=1] [--hero=the_slayer] [--then-restart]
 ##
-## --god  player cannot die (verifies the full 10-minute flow + boss + victory)
+## --god  player cannot die (verifies the full 10-minute flow + boss + victory). Hits are
+##        still counted, so damage per minute shows how hard each part of the run is.
 ## --then-restart  after the run ends, start a second run and play 20 s of it
 ## Bot modes are described in tests/test_bot.gd.
 ## Exits 0 if the run reached an end screen (and, with --god, was a victory).
@@ -64,7 +65,6 @@ func _process(delta: float) -> void:
 		game = get_tree().current_scene as Game
 		if game == null:
 			return
-		game.ctx.player.invulnerable = god
 		game.ctx.player.input_override = _bot_input
 		game.level_up_screen.offer_chosen.connect(func(o: UpgradeOffer) -> void: picks.append(o.title))
 		Events.run_ended.connect(func(_v: bool) -> void: finished = true)
@@ -82,6 +82,8 @@ func _process(delta: float) -> void:
 		total_ms += ms
 		worst_frame_ms = maxf(worst_frame_ms, ms)
 	var ctx := game.ctx
+	if god:
+		ctx.player.health.health = ctx.player.health.max_health
 	min_hp_ratio = minf(min_hp_ratio, ctx.player.health.health / ctx.player.health.max_health)
 	peak_enemies = maxi(peak_enemies, ctx.enemies.count())
 	peak_projectiles = maxi(peak_projectiles, ctx.projectiles.active.size())
@@ -97,10 +99,11 @@ func _process(delta: float) -> void:
 	var minute := int(sim_time / 30.0)
 	if minute != last_report:
 		last_report = minute
-		_log("[sim] t=%s (+%ds) lvl=%d kills=%d enemies=%d proj=%d hp=%d/%d pickups=%d boss_hp=%d" % [
+		_log("[sim] t=%s (+%ds) lvl=%d kills=%d enemies=%d proj=%d hp=%d/%d pickups=%d boss_hp=%d hurt=%d" % [
 			rs.format_time(rs.time), int(sim_time - rs.time), rs.level, rs.kills, ctx.enemies.count(),
 			ctx.projectiles.active.size(), ctx.player.health.health, ctx.player.health.max_health,
-			ctx.pickups.active.size(), _boss.hp if _boss != null and _boss.alive else 0])
+			ctx.pickups.active.size(), _boss.hp if _boss != null and _boss.alive else 0,
+			damage_taken])
 
 	if finished and then_restart:
 		_restart_check(delta)

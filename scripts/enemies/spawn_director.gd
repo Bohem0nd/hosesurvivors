@@ -5,7 +5,9 @@ extends Node
 
 const SPAWN_MARGIN := 24.0
 ## Thin the horde for the boss, or it soaks up every droplet and the fight stalls.
-const BOSS_PHASE_INTERVAL_SCALE := 5.0
+const BOSS_PHASE_INTERVAL_SCALE := 6.5
+## A weak build cannot thin even that horde, so it may only grow this big.
+const BOSS_PHASE_MAX_ENEMIES := 150
 
 var ctx: GameContext
 var stage: StageData
@@ -59,8 +61,9 @@ func _process(delta: float) -> void:
 
 func _spawn_batch(enemy: EnemyData, count: int, cluster: bool) -> void:
 	var anchor := edge_position()
+	var limit := mini(stage.max_enemies, BOSS_PHASE_MAX_ENEMIES) if RunState.boss_phase else stage.max_enemies
 	for i in count:
-		if ctx.enemies.count() >= stage.max_enemies:
+		if ctx.enemies.count() >= limit:
 			return
 		var pos := anchor + Vector2(randf_range(-28.0, 28.0), randf_range(-28.0, 28.0)) if cluster else edge_position()
 		ctx.enemies.spawn(enemy, pos)

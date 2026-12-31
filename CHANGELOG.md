@@ -51,6 +51,18 @@
   texture so they draw in a few batches, the enemy loop and spatial grid use packed arrays,
   and rings, puddles and damage numbers no longer rebuild their geometry every frame.
   Combat rules are unchanged. An elite's health bar and shield no longer turn white when hit.
+- **Second difficulty pass: more enemies, sooner.** The first eight minutes barely hurt a player
+  who kept moving.
+  - A quarter to a half more enemies for most of the run, and more still after 7:00. Dry Ones arrive in pairs
+    from the start, Tumblehoses come at 0:45 (was 1:00), The Thirsty at 1:50 (was 2:30), Mirages at
+    3:40 (was 4:00) and Silt Rams at 5:00 (was 5:30). Encirclement rings are over 20% bigger.
+    The enemy cap is now 600 (was 450).
+  - Late enemies have more health (x8.5 at 10:00, was x5.7) and contact damage grows 12% per
+    minute (was 9%). The Great Drying has 18000 health (was 14000).
+  - Later levels cost more XP, and enemies drop Kristall less often, so the larger horde does not
+    simply feed the player.
+  - Waves pause while 150 enemies are alive during the boss. The horde could grow to the full cap and shield the boss
+    for minutes.
 - **Difficulty pass:** a careful player could finish a run without being hit.
   - Enemies now speed up over the run (+3.5%/min), and late enemies have up to 36% more health.
     Contact damage grows slightly faster. Boss zones hit for 28 (was 22), novas for 18 (was 14).

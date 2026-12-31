@@ -23,31 +23,31 @@ script = ExtResource("1")
 enemy = ExtResource("3")
 start_time = 0.0
 end_time = 600.0
-interval_start = 0.7
-interval_end = 0.2
-count_start = 1
-count_end = 5
+interval_start = 0.9
+interval_end = 0.22
+count_start = 2
+count_end = 6
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("1")
 enemy = ExtResource("4")
-start_time = 60.0
+start_time = 45.0
 end_time = 600.0
 interval_start = 8.0
 interval_end = 3.0
-count_start = 6
-count_end = 18
+count_start = 8
+count_end = 22
 cluster = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("1")
 enemy = ExtResource("5")
-start_time = 150.0
+start_time = 110.0
 end_time = 600.0
-interval_start = 2.5
+interval_start = 2.6
 interval_end = 0.45
 count_start = 1
-count_end = 4
+count_end = 5
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("2")
@@ -62,7 +62,7 @@ sfx = &"elite_intro"
 script = ExtResource("2")
 time = 300.0
 enemy = ExtResource("4")
-count = 44
+count = 56
 pattern = 1
 announcement = "A BAD KNOT"
 subtitle = "Tumblehoses on all sides. Pull gently."
@@ -90,7 +90,7 @@ sfx = &"elite_intro"
 script = ExtResource("2")
 time = 540.0
 enemy = ExtResource("5")
-count = 36
+count = 44
 pattern = 1
 announcement = "LAST CALL"
 subtitle = "The Thirsty close in from every side."
@@ -99,31 +99,31 @@ sfx = &"elite_intro"
 [sub_resource type="Resource" id="s8"]
 script = ExtResource("1")
 enemy = ExtResource("15")
-start_time = 240.0
+start_time = 220.0
 end_time = 600.0
 interval_start = 5.0
 interval_end = 1.2
 count_start = 3
-count_end = 7
+count_end = 8
 
 [sub_resource type="Resource" id="s9"]
 script = ExtResource("1")
 enemy = ExtResource("16")
-start_time = 330.0
+start_time = 300.0
 end_time = 600.0
 interval_start = 7.0
 interval_end = 1.6
 count_start = 2
-count_end = 6
+count_end = 7
 cluster = true
 
 [sub_resource type="Resource" id="s10"]
 script = ExtResource("1")
 enemy = ExtResource("6")
-start_time = 500.0
+start_time = 480.0
 end_time = 600.0
-interval_start = 30.0
-interval_end = 15.0
+interval_start = 25.0
+interval_end = 12.0
 count_start = 1
 count_end = 1
 
@@ -131,7 +131,7 @@ count_end = 1
 script = ExtResource("2")
 time = 420.0
 enemy = ExtResource("16")
-count = 14
+count = 18
 pattern = 1
 announcement = "STAMPEDE"
 subtitle = "Silt Rams are closing in."
@@ -143,9 +143,9 @@ enemy = ExtResource("3")
 start_time = 180.0
 end_time = 600.0
 interval_start = 2.0
-interval_end = 0.5
+interval_end = 0.45
 count_start = 1
-count_end = 5
+count_end = 6
 
 [sub_resource type="Resource" id="s13"]
 script = ExtResource("1")
@@ -154,8 +154,8 @@ start_time = 240.0
 end_time = 600.0
 interval_start = 9.0
 interval_end = 4.0
-count_start = 5
-count_end = 12
+count_start = 6
+count_end = 16
 cluster = true
 
 [sub_resource type="Resource" id="s14"]
@@ -164,9 +164,9 @@ enemy = ExtResource("5")
 start_time = 240.0
 end_time = 600.0
 interval_start = 4.0
-interval_end = 0.9
+interval_end = 0.85
 count_start = 1
-count_end = 4
+count_end = 5
 
 [resource]
 script = ExtResource("0")
@@ -174,7 +174,7 @@ id = &"dry_wastelands"
 display_name = "The Dry Wastelands"
 description = "A devastated landscape where water has disappeared and the Dry Ones roam."
 duration = 600.0
-max_enemies = 450
+max_enemies = 600
 ground_texture = ExtResource("8")
 decor = Array[Texture2D]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 decor_weights = Array[float]([5.0, 2.0, 2.0, 0.6, 2.5])
@@ -185,7 +185,7 @@ events = Array[ExtResource("2")]([SubResource("s3"), SubResource("s4"), SubResou
 final_boss = ExtResource("7")
 boss_announcement = "THE GREAT DRYING"
 boss_subtitle = "WARNING - Absolute dryness approaches."
-health_scale_per_minute = 0.32
-health_scale_per_minute_squared = 0.015
-damage_scale_per_minute = 0.09
+health_scale_per_minute = 0.3
+health_scale_per_minute_squared = 0.045
+damage_scale_per_minute = 0.12
 speed_scale_per_minute = 0.035
