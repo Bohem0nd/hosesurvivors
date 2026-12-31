@@ -15,7 +15,7 @@ const TEX_MAGNET := preload("res://assets/sprites/pickups/magnet.png")
 
 const MAX_XP_PICKUPS := 350
 const COLLECT_DISTANCE := 7.0
-const HEAL_DROP_CHANCE := 0.006
+const HEAL_DROP_CHANCE := 0.005
 const MAGNET_DROP_CHANCE := 0.0015
 const HEAL_AMOUNT := 25.0
 const PICKUP_DELAY := 0.15

@@ -142,21 +142,25 @@ monuments on an endless scrolling plain.
 | Time | Event |
 |---|---|
 | 0:00 | Dry Ones trickle in, ramping all run |
-| 1:00 | Tumblehose clusters begin |
-| 2:30 | The Thirsty join |
+| 0:45 | Tumblehose clusters begin |
+| 1:50 | The Thirsty join |
 | 3:00 | First Wellkeeper and Dry One reinforcements |
-| 4:00 | Mirages join alongside more Tumblehoses and Thirsty |
-| 5:00 | **A Bad Knot** — encirclement by Tumblehoses |
-| 5:30 | Silt Ram packs begin |
+| 3:40 | Mirages join |
+| 4:00 | More Tumblehoses and Thirsty |
+| 5:00 | **A Bad Knot** — encirclement by Tumblehoses. Silt Ram packs begin |
 | 6:00 | Another Wellkeeper |
 | 7:00 | **Stampede** — encirclement by Silt Rams |
-| 8:00 | **The Twin Wells** — two elites |
-| 8:20 | Extra Wellkeepers walk in until the boss arrives |
+| 8:00 | **The Twin Wells** — two elites, and extra Wellkeepers walk in until the boss arrives |
 | 9:00 | **Last Call** — encirclement by The Thirsty |
-| 10:00 | Boss: **The Great Drying**. Normal enemies are swept away, then return at a fifth of the rate. Kill it to win. |
+| 10:00 | Boss: **The Great Drying**. Normal enemies are swept away, then return at under a sixth of the rate, and stop while 150 are alive. Kill it to win. |
 
-Enemy health is `1 + 0.32m + 0.015m²` times base after `m` minutes (×5.7 at 10:00), damage
-grows +9%/min and speed +3.5%/min. Population cap: 450.
+Enemy health is `1 + 0.3m + 0.045m²` times base after `m` minutes (×8.5 at 10:00), damage
+grows +12%/min and speed +3.5%/min. Population cap: 600. Level `n + 1` costs
+`5 + 5(n − 1) + 0.85(n − 1)²` XP.
+
+**Density feeds the player.** Every extra enemy is also extra XP, healing and coins, so a
+bigger horde alone makes the late game *easier*. Change spawn rates together with the XP
+curve and late enemy health, and compare damage taken per minute (`sim_run -- --god`).
 
 **Fairness rule:** no normal enemy may outrun an unupgraded Jon in a straight line. One that
 does latches on and hits until he dies. Threat comes from being hemmed in.

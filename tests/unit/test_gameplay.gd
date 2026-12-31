@@ -261,6 +261,19 @@ func test_boss_arrival_clears_the_horde() -> void:
 	await free_game(game)
 
 
+## Otherwise the horde soaks up every droplet and the boss fight never ends.
+func test_horde_stays_small_during_the_boss() -> void:
+	var game := make_game()
+	var director := game.director
+	RunState.boss_phase = true
+	director._spawn_batch(load(DRY_ONE), SpawnDirector.BOSS_PHASE_MAX_ENEMIES + 50, false)
+	check_eq(game.ctx.enemies.count(), SpawnDirector.BOSS_PHASE_MAX_ENEMIES, "capped during the boss")
+	RunState.boss_phase = false
+	director._spawn_batch(load(DRY_ONE), 10, false)
+	check_eq(game.ctx.enemies.count(), SpawnDirector.BOSS_PHASE_MAX_ENEMIES + 10, "not before")
+	await free_game(game)
+
+
 func test_jon_holds_and_aims_the_hose() -> void:
 	var game := make_game()
 	var player := game.ctx.player
