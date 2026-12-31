@@ -91,6 +91,8 @@ Final targets: 4-frame walk loops, optional 1-frame hurt. `EnemyData.hframes` an
 | File | Size | Notes |
 |---|---|---|
 | `wasteland_ground.png` | 128×128 | **Must tile seamlessly** on both axes |
+| `arroyo.png` | 1024×1024 | Dry Wastelands seamless sand and clay |
+| `prickly_pear.png`, `red_shale.png`, `bunchgrass.png` | 38×36, 50×26, 34×18 | Decorative, anchored bottom-centre |
 | `dead_bush.png` | 20×18 | Props are anchored at bottom-centre |
 | `broken_pipe.png` | 40×14 | |
 | `barrel.png` | 14×18 | |
