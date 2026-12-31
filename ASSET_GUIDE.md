@@ -71,6 +71,7 @@ Icons for weapons/upgrades: `assets/sprites/ui/icons/<id>.png`, **16×16**, with
 | `mirage.png` | 16×16 | 2 | Heat-distorted cyan double of Jon with a brass nozzle |
 | `silt_ram.png` | 20×21 | 2 | Rust-red charging ram with brass pipe horns |
 | `wellkeeper.png` | 20×25 | 2 | Sandstone guardian with a blue cistern and a tap |
+| `scrapheap.png` | 56×52 | 2 | Quest guardian: sand and truck wreckage on two tyres, headlight eyes, grille mouth |
 | `great_drying.png` | 64×64 | 2 | Horned sandstone face with pulsing fissures above a sand vortex |
 
 ![The seven Wastelands enemies at enlarged pixel scale](.github/wastelands.png)
@@ -91,6 +92,8 @@ Final targets: 4-frame walk loops, optional 1-frame hurt. `EnemyData.hframes` an
 | File | Size | Notes |
 |---|---|---|
 | `wasteland_ground.png` | 128×128 | **Must tile seamlessly** on both axes |
+| `arroyo.png` | 1024×1024 | Dry Wastelands seamless sand and clay |
+| `prickly_pear.png`, `red_shale.png`, `bunchgrass.png` | 38×36, 50×26, 34×18 | Decorative, anchored bottom-centre |
 | `dead_bush.png` | 20×18 | Props are anchored at bottom-centre |
 | `broken_pipe.png` | 40×14 | |
 | `barrel.png` | 14×18 | |
@@ -99,6 +102,8 @@ Final targets: 4-frame walk loops, optional 1-frame hurt. `EnemyData.hframes` an
 | `red_truck.png` | 92×48 | Beggo's ruined truck. Bottom-centre anchor, sand along the last 5 px |
 | `debris_piles.png` | 40×34 × 3 variants | Sinks from the bottom up as it is hosed away |
 | `wreck_sign.png` | 30×34 | Sign beside the truck; its text is `sign_text` in the quest's `.tres` |
+| `tyre_tracks.png` | 8×22 | Both ruts, driving right. Stamped every 8 px along the trail and rotated; translucent |
+| `trail_tyre.png`, `trail_crates.png`, `trail_door.png` | 30×28, 48×32, 32×36 | What fell off the truck, each with a note. Bottom-centre anchor |
 
 Props and their spawn weights are listed on `resources/stages/dry_wastelands.tres`.
 

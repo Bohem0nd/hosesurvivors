@@ -126,6 +126,7 @@ Stat formula: `(base + flat) × (1 + Σpercent) × Πmult`.
 | Mirage | Normal | Fast, erratic weave | A wavering blue double of Jon | **Implemented** |
 | Silt Ram | Normal | Tough, arrives in packs, lunges when close | Shrugs off most knockback | **Implemented** |
 | Wellkeeper | Elite | Chase + regenerating shield | Drops a Supply Crate (free upgrade) | **Implemented** |
+| The Scrapheap | Elite | Scrap rain (danger circles), telegraphed ram; faster below 50% | Guards Beggo's tools, quest only | **Implemented** |
 | The Great Drying | Boss | Drought zones, dust nova, summons; enrages at 50% | Final boss of the Wastelands | **Implemented** |
 | Meeting Invites | Normal | Swarm | | Phase 2 |
 | SNORRI.EXE, The Chairman | Boss | Digital barrages / paperwork summons | | Phase 3 |
@@ -187,9 +188,20 @@ five save slots.
 **Opening:** the portal has been dormant for ages when it bursts open and throws out a man
 without a hose, a name or a memory. Hósi Hjálparálfur, caretaker of Hosetown, gives him all he
 has: the hose, the name Jon Hose, and a first quest, **The Last Shopkeeper**: recover Beggo's
-tools from the Dry Wastelands. They are in his ruined red truck, about ten seconds' walk from
-the start and marked by an arrow. Clearing all the debris off it shakes them loose. Dying
-before picking them up buries the truck again; once the quest is done it stays dug out.
+tools from the Dry Wastelands.
+
+1. **Search.** The truck is about a minute's walk away by the tracks, which start on the first
+   screen. They wind past a spare tyre, lost stock and the driver's door. Each has a note, and the
+   objective then names the direction of the next stop. About a quarter of every leg is swept away
+   by the wind. No arrow leads ahead; one only points back to the tracks once they are far out of sight.
+2. **Dig.** 14 heaps, as tough as the enemies are at that moment (their health scaling when the
+   truck is found). Every quarter cleared sets off an ambush: Tumblehoses, Dry Ones, The Thirsty.
+   Expect one to two minutes.
+3. **The Scrapheap.** The cleared debris pulls itself together. The truck gives up a Kristall can
+   first. Beating it frees the tools.
+
+The site is the same every time, so a second try can go straight there. Dying before picking the
+tools up buries the truck again; once the quest is done it stays dug out and the tracks are gone.
 
 - **Houses** (7): restoring one brings its hero back to town, fills their seat on the
   **Council of Hose** and unlocks them as a playable hero (once their kit is built).

@@ -37,10 +37,10 @@ scripts/
   pickups/     Pickup, PickupManager
   progression/ UpgradeSystem, UpgradeOffer
   effects/     ParticleField, RingField, DamageNumbers, GameCamera, TelegraphZone
-  world/       Ground, TruckWreck, DebrisPile
+  world/       Ground, QuestTrail, TruckWreck, DebrisPile
   town/        TownHub, TownHero, TownObject (→ TownPortal, TownBuilding, TownNpc, TownGuide), TownGround, ArrivalScene, HosiEncounter
   ui/          Hud, QuestMarker, LevelUpScreen, PauseMenu, EndScreen, SignPanel, menus, PixelBar; town/ TownHud, TownPanel (→ PortalPanel, BuildingPanel, TownMenu, DialoguePanel, SavesPanel)
-  game/        Game (run orchestrator)
+  game/        Game (run orchestrator), QuestRun
 tests/         unit tests, headless run simulation, screenshot tool
 tools/         placeholder art + audio generators (Python)
 ```
@@ -76,11 +76,13 @@ Game (Node2D, scripts/game/game.gd)
 │   ├─ Player ── HealthComponent, WeaponController ── Weapon…, PassiveAbility
 │   ├─ EnemyManager (y-sorted) ── pooled Enemy nodes
 │   ├─ TruckWreck (quest map only) ── truck, sign, DebrisPile…
+│   ├─ QuestTrail (while the quest is on) ── tyre tracks, clues
 │   └─ stage props
 ├─ ProjectileManager z   2       pooled Projectile sprites (both teams)
 ├─ ParticleField     z   3
 ├─ DamageNumbers     z   4
 ├─ SpawnDirector
+├─ QuestRun (while the quest is on)
 └─ CanvasLayers: vignette, Hud, LevelUpScreen, PauseMenu, EndScreen
 ```
 
@@ -159,8 +161,12 @@ and Hósi carries an arrow. `HosiEncounter` opens a `DialoguePanel` and acts out
 only at the end. Change what is said in `resources/dialogue/*.tres`; the format (lines, `*` cues,
 `#` cards) is described in `dialogue_data.gd`. A new cue needs a branch in `HosiEncounter._act()`.
 `Quests` lists every `QuestData`. On the quest's map `Game` places a `TruckWreck` at `QuestData.site`
-(truck, sign, `DebrisPile`s while the quest is active) and moves the HUD objective and its
-`QuestMarker` arrow along: find the truck, clear the debris, pick up the item. Debris is not an enemy:
+(truck, sign, `DebrisPile`s while the quest is active). While it is active there is also a
+`QuestTrail` (tyre tracks past `QuestData.clues`), and `QuestRun` plays the quest step by step: search,
+dig, guardian, item. It moves the HUD objective and its `QuestMarker` arrow along and runs
+`QuestData.ambushes` through `SpawnDirector.run_event()`. Site, clues, notes, ambushes and guardian are
+all data; the tracks follow if they are moved, but the notes name directions, so check those
+(`test_town.gd` does). Debris is not an enemy:
 weapons aim through `Weapon.nearest_target()` and `ProjectileManager` passes player shots to
 `TruckWreck.take_hit()`. New weapons should use the same helper.
 

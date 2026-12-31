@@ -2,6 +2,10 @@ extends TestSuite
 ## Hosetown: restoration rules, the Council, the hub scene and its panels.
 
 
+## A heap with none in front of it.
+const FRONT_PILE := 10
+
+
 func _fresh(coins: int = 0) -> void:
 	SaveManager.data = SaveManager._defaults()
 	SaveManager.data["coins"] = coins
@@ -325,45 +329,132 @@ func _quest_items(game: Game) -> Array[Pickup]:
 	return game.ctx.pickups.active.filter(func(p: Pickup) -> bool: return p.kind == Pickup.Kind.QUEST)
 
 
-func test_tools_are_dug_out_of_the_truck() -> void:
+func _frames(count: int) -> void:
+	for i in count:
+		await tree.process_frame
+
+
+func test_tyre_tracks_lead_to_the_truck() -> void:
+	_fresh()
+	var quest := Quests.find(&"the_last_shopkeeper")
+	Quests.start(quest)
+	var game := make_game()
+	game.director.set_process(false)
+	var trail := game.ctx.trail
+	var player := game.ctx.player
+	var objective := game.hud._objective
+	await _frames(2)
+	check(quest.site.length() > 3000.0, "the truck is far from the start")
+	check(not game.hud._marker.visible, "nothing points at it")
+	check(objective.text.contains("tyre tracks"), "only the tracks to go by")
+	check(trail.nearest_tracks(Vector2.ZERO).length() < 100.0, "they start on the first screen")
+	check(trail.nearest_tracks(trail.point_on(0, 0.6)).distance_to(trail.point_on(0, 0.6)) > 100.0, "the wind took some of them")
+
+	# Wandering off brings up an arrow, back to the tracks rather than on to the truck.
+	player.position = Vector2(1500, 1500)
+	await _frames(20)
+	check(game.hud._marker.visible, "a lost hero gets an arrow")
+	check(game.hud._marker.target.length() < 100.0, "back to where the tracks began")
+	player.position = trail.nearest_tracks(player.position)
+	await _frames(20)
+	check(not game.hud._marker.visible, "which goes once he is back")
+
+	for i in quest.clues.size():
+		for t: float in [0.2, 0.5, 0.6, 0.7, 0.9]:
+			player.position = trail.point_on(i, t)
+			await _frames(16)
+			check(not game._quest_run.lost, "following leg %d is not being lost" % i)
+		player.position = quest.clues[i].position + Vector2(0, 20)
+		await _frames(2)
+		check_eq(trail.found, i + 1, "clue %d is found" % i)
+		check(game.hud._prompt.visible, "and has a note")
+		game._read_sign()
+		check(game._sign_panel != null and game._sign_panel.text == quest.clues[i].note, "the right one")
+		check(quest.clues[i].note.contains(trail.heading()), "which tells the way")
+		check(objective.text.contains(trail.heading()), "as does the objective")
+		if game._sign_panel != null:
+			game._sign_panel.close()
+	player.position = quest.site + Vector2(-100, 60)
+	await _frames(2)
+	check_eq(game._quest_run.step, QuestRun.Step.DIG, "and there is the truck")
+	check_eq(game.hud._marker.target, game.ctx.wreck.marker_position(), "marked now that it is found")
+	await free_game(game)
+	_fresh()
+
+
+func test_clues_can_be_skipped() -> void:
+	_fresh()
+	Quests.start(Quests.ALL[0])
+	var game := make_game()
+	game.director.set_process(false)
+	game.ctx.player.position = Quests.ALL[0].clues[2].position
+	await _frames(2)
+	check_eq(game.ctx.trail.found, 3, "a later clue covers the ones before it")
+	await free_game(game)
+	_fresh()
+
+
+func test_tools_are_won_from_the_truck() -> void:
 	_fresh()
 	var quest := Quests.find(&"the_last_shopkeeper")
 	Quests.start(quest)
 	var game := make_game()
 	var wreck := game.ctx.wreck
 	var player := game.ctx.player
+	game.director.set_process(false)
 	check_eq(wreck.position, quest.site, "the truck stands where the quest says")
 	check_eq(wreck.piles_left(), TruckWreck.PILES.size(), "buried in debris")
-	check(game.hud._marker.visible and game.hud._marker.target == wreck.marker_position(), "marked from the start")
-	check(game.hud._objective.text.contains("red truck"), "and explained")
-	var elite := EnemyData.new()
-	elite.tier = EnemyData.Tier.ELITE
-	Events.enemy_killed.emit(elite, player.position)
-	check_eq(_quest_items(game).size(), 0, "elites do not carry the tools")
 
-	# The arrow waits at the edge of the screen, in the direction of the truck.
-	for i in 3:
-		await tree.process_frame
-	var view := game.hud._marker.get_viewport_rect()
-	check(view.has_point(game.hud._marker.position), "the arrow is on screen")
-	check(game.hud._marker.position.x > view.size.x * 0.9, "at the side the truck is on")
+	game.ctx.enemies.health_scale = 2.0
+	player.position = wreck.position + Vector2(0, 60)
+	await _frames(2)
+	check_near(wreck.piles[0]._health, DebrisPile.HEALTH * 2.0, "debris is as tough as the enemies are by now")
 
 	# Standing by the debris is enough: the hose turns to it on its own.
-	game.director.set_process(false)
-	var too_early := false
-	for i in 6000:
-		if wreck.piles_left() == 0:
-			break
-		too_early = too_early or not _quest_items(game).is_empty()
+	var before := wreck.piles_left()
+	for i in 3000:
 		player.position = wreck.piles[0].global_position + Vector2(0, 40)
 		await tree.process_frame
-	check_eq(wreck.piles_left(), 0, "the hose washes the debris away")
-	check(not too_early, "nothing comes loose before it is all gone")
-	check_eq(_quest_items(game).size(), 1, "the tools come loose, once")
-	if not _quest_items(game).is_empty():
-		check(_quest_items(game)[0].texture == quest.item_texture, "it looks like the tools")
-		player.position = _quest_items(game)[0].position
+		if wreck.piles_left() < before:
+			break
+	check(wreck.piles_left() < before, "the hose washes the debris away")
+
+	# The rest goes quickly, to see what it sets off. Enemies only come from ambushes here.
+	var banners: Array[String] = []
+	var listen := func(title: String, _sub: String, _boss: bool) -> void: banners.append(title)
+	Events.announcement.connect(listen)
+	while wreck.piles_left() > 0:
+		wreck.piles[0].damage(INF)
+		wreck._clear(wreck.piles[0])
+		await tree.process_frame
+	for ambush in quest.ambushes:
+		check_eq(banners.count(ambush.announcement), 1, "%s happens once" % ambush.announcement)
+	check(game.ctx.enemies.count() > 0, "somebody objects to the digging")
+	check_eq(_quest_items(game).size(), 0, "clearing it all is not enough")
+
+	for i in 300:
+		await tree.process_frame
+		if game._quest_run.step == QuestRun.Step.GUARDIAN:
+			break
+	Events.announcement.disconnect(listen)
+	var guardian := game._quest_run.guardian
+	check(guardian != null and guardian.data == quest.guardian, "the debris fights back")
+	if guardian != null:
+		check(guardian.position.distance_to(player.position) > 60.0, "at a fair distance")
+		await _frames(2)
+		check(game.hud._marker.target.distance_to(guardian.position) < 60.0, "with the arrow on it")
+		var at := guardian.position
+		game.ctx.enemies.damage(guardian, 1.0e6)
+		await _frames(2)
+		check_eq(_quest_items(game).size(), 1, "beating it frees the tools, once")
+		if not _quest_items(game).is_empty():
+			check(_quest_items(game)[0].texture == quest.item_texture, "it looks like the tools")
+			check(_quest_items(game)[0].position.distance_to(at) < 30.0, "where it fell")
+			player.position = _quest_items(game)[0].position
 	for i in 120:
+		if tree.paused:   # the guardian's crate and experience offer upgrades
+			game.level_up_screen._open_time = 0
+			(game.level_up_screen._cards.get_child(0) as Button).pressed.emit()
 		await tree.process_frame
 		if Quests.is_done(quest):
 			break
@@ -373,6 +464,7 @@ func test_tools_are_dug_out_of_the_truck() -> void:
 
 	game = make_game()
 	check(game.ctx.wreck != null and game.ctx.wreck.piles_left() == 0, "next time the truck is there, dug out")
+	check(game.ctx.trail == null, "without a trail to follow")
 	check(not game.hud._marker.visible, "and not marked")
 	await free_game(game)
 	_fresh()
@@ -386,7 +478,7 @@ func test_every_weapon_clears_debris() -> void:
 	var game: Game = (load("res://scenes/game.tscn") as PackedScene).instantiate()
 	host.add_child(game)
 	game.director.set_process(false)
-	var pile := game.ctx.wreck.piles[2]
+	var pile := game.ctx.wreck.piles[FRONT_PILE]
 	game.ctx.player.position = pile.global_position + Vector2(0, 40)
 	for i in 900:
 		await tree.process_frame
@@ -404,7 +496,7 @@ func test_enemies_come_before_debris() -> void:
 	var game := make_game()
 	game.director.set_process(false)
 	var player := game.ctx.player
-	var pile := game.ctx.wreck.piles[2]
+	var pile := game.ctx.wreck.piles[FRONT_PILE]
 	player.position = pile.global_position + Vector2(0, 40)
 	var weapon: Weapon = player.weapons.weapons[0]
 	check(weapon.nearest_target(150.0) == pile, "debris when nothing is closer")

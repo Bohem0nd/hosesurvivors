@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/scrapheap.png" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/behaviors/scrapheap_behavior.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+
+[resource]
+script = ExtResource("0")
+id = &"scrapheap"
+display_name = "The Scrapheap"
+texture = ExtResource("1")
+behavior = SubResource("s0")
+tier = 1
+max_health = 1200.0
+speed = 30.0
+damage = 15.0
+radius = 19.0
+knockback_resist = 0.9
+xp_value = 60
+coin_chance = 1.0
+drops_crate = true
+anim_fps = 4.0
+death_color = Color(0.77, 0.59, 0.38, 1)
