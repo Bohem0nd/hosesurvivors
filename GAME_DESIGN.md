@@ -2,7 +2,7 @@
 
 A humorous 2D bullet-heaven roguelite set in the Cinematic Universe of Jon Hose.
 This document is the design reference; `ROADMAP.md` says what is built when, and
-`TODO.md` tracks status.
+`TODO.md` tracks status. IDs such as `WPN-02` are tasks in `TODO.md`.
 
 ## 1. Pillars
 
@@ -47,8 +47,7 @@ appear in the portal as locked silhouettes and live in Hosetown once their house
 | Hero | Title | HP | Speed | Starting weapon | Passive | Identity |
 |---|---|---|---|---|---|---|
 | **Jon Hose** | The Original | 100 | 90 | The Holy Hose | **Pressure Builds** — +1% damage & knockback per 20 s survived (cap +30%) | Area control, water |
-| Ass Man | The Glute Guardian | 130 | 84 | Break Shot | Piercing 8-balls that rebound off the screen edges | **Inferno** — four fast, flaming 8-balls | – (max level only) | **Implemented** |
-| Cheek Clap | Glute Force — periodic push-back shockwaves | Close-range AoE, knockback |
+| Ass Man | The Glute Guardian | 130 | 84 | Cheek Clap | Glute Force — periodic push-back shockwaves | Close-range AoE, knockback |
 | The Crackler | The Electric Menace | 85 | 98 | Arc Discharge | Overcharged — successive hits extend chains | Chain lightning |
 | Quakewalker | The Seismic Stride | 120 | 80 | Seismic Step | Heavy Footed — movement builds seismic energy | Movement-driven AoE |
 | The Memeweaver | The Digital Sorcerer | 80 | 92 | Meme Barrage | Viral Spread — attacks may duplicate | Projectile multiplication |
@@ -72,13 +71,14 @@ level **and** the required passive is owned.
 | Weapon | Pattern | Evolves into | Requires | Status |
 |---|---|---|---|---|
 | The Holy Hose | Sweeping bursts of piercing water droplets at the nearest enemy | **The Hose of Judgment** — sustained double torrent, deep pierce | Industrial Pressure | **Implemented** |
-| Cheek Clap | Circular shockwave | Glute Force Trauma — concentric shockwaves | TBD | Phase 2/3 |
-| Arc Discharge | Chain lightning | The Crackening — lightning storms | TBD | Phase 2/3 |
-| Seismic Step | Quake every few steps | The Final Footstep — fissures | TBD | Phase 2/3 |
-| Meme Barrage | Homing memes | The Viral Apocalypse — multiplying memes (capped) | TBD | Phase 2/3 |
-| Outlook Overload | Meeting-invite projectiles | Mandatory Attendance — screen-wide calendar | Inbox Zero | Phase 2 |
-| Teams Notification | Interrupting pings | The Meeting That Never Ends — persistent zone | Mandatory Overtime | Phase 2 |
-| Kristall Overdose | Rapid carbonated shots | 767 Cans Later — can storm | Hydration Nation | Phase 2 |
+| Break Shot | Piercing 8-balls that rebound off the screen edges | **Inferno** — four fast, flaming 8-balls | – (max level only) | **Implemented** |
+| Cheek Clap | Circular shockwave | Glute Force Trauma — concentric shockwaves | TBD | HER-02 |
+| Arc Discharge | Chain lightning | The Crackening — lightning storms | TBD | HER-03 |
+| Seismic Step | Quake every few steps | The Final Footstep — fissures | TBD | HER-04 |
+| Meme Barrage | Homing memes | The Viral Apocalypse — multiplying memes (capped) | TBD | HER-05 |
+| Outlook Overload | Meeting-invite projectiles | Mandatory Attendance — screen-wide calendar | Inbox Zero | WPN-02 |
+| Teams Notification | Interrupting pings | The Meeting That Never Ends — persistent zone | Mandatory Overtime | WPN-03 |
+| Kristall Overdose | Rapid carbonated shots | 767 Cans Later — can storm | Hydration Nation | WPN-04 |
 
 ### The Holy Hose (levels)
 
@@ -128,8 +128,8 @@ Stat formula: `(base + flat) × (1 + Σpercent) × Πmult`.
 | Wellkeeper | Elite | Chase + regenerating shield | Drops a Supply Crate (free upgrade) | **Implemented** |
 | The Scrapheap | Elite | Scrap rain (danger circles), telegraphed ram; faster below 50% | Guards Beggo's tools, quest only | **Implemented** |
 | The Great Drying | Boss | Drought zones, dust nova, summons; enrages at 50% | Final boss of the Wastelands | **Implemented** |
-| Meeting Invites | Normal | Swarm | | Phase 2 |
-| SNORRI.EXE, The Chairman | Boss | Digital barrages / paperwork summons | | Phase 3 |
+| Meeting Invites | Normal | Swarm | | ENM-06 |
+| SNORRI.EXE, The Chairman | Boss | Digital barrages / paperwork summons | | STG-03, STG-02 |
 
 Boss attacks are always telegraphed: ground circles fill before detonating, and the
 boss strobes white before a nova.

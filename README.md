@@ -82,7 +82,9 @@ checks the defeat screen and restarting. See `ARCHITECTURE.md` §7.
 |---|---|
 | `GAME_DESIGN.md` | Design reference: heroes, weapons, enemies, stage timeline |
 | `ARCHITECTURE.md` | How the code is organised and why |
-| `ROADMAP.md` / `TODO.md` / `CHANGELOG.md` | Plan, status, history |
+| `TODO.md` | Everything left to do, as tasks anyone (or any LLM) can pick up |
+| `AGENTS.md` | How to take a task, test it and hand it in |
+| `ROADMAP.md` / `CHANGELOG.md` | The order of the big pieces / what has shipped |
 | `ASSET_GUIDE.md` | Specs for replacing the placeholder art and audio |
 | `resources/` | All gameplay data (`.tres`) — tune the game here |
 | `scripts/` | GDScript, grouped by system |
