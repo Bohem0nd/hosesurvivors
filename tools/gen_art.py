@@ -464,6 +464,133 @@ def gen_wreck():
 
 
 # --------------------------------------------------------------------------
+# The trail to the truck: tyre tracks, the cargo dropped along them, and what the
+# debris turns into once it has been hosed off
+# --------------------------------------------------------------------------
+def gen_trail():
+    O = (38, 18, 18, 255)
+    red, lit, dark = (186, 48, 42, 255), (226, 88, 66, 255), (122, 30, 34, 255)
+    steel, steel_l, steel_d = (128, 128, 134, 255), (182, 184, 190, 255), (74, 74, 84, 255)
+    tyre, tyre_l = (30, 28, 34, 255), (64, 60, 66, 255)
+    wood, wood_l, wood_d = (150, 104, 62, 255), (186, 136, 84, 255), (96, 62, 38, 255)
+    sand, sand_l, sand_d = (164, 120, 78, 255), (196, 150, 98, 255), (112, 80, 52, 255)
+    paper = (232, 222, 190, 255)
+
+    # one stamp of both wheel ruts, driving right; repeated along the trail
+    img = Image.new("RGBA", (8, 22), T)
+    for top in (0, 16):
+        for y in range(6):
+            for x in range(8):
+                edge = y in (0, 5)
+                tread = (x + (y if y < 3 else 5 - y)) % 4 < 2
+                a = 70 if edge else 165 if tread else 95
+                img.putpixel((x, top + y), (74, 42, 26, a))
+    save(img, "environment/tyre_tracks.png")
+
+    def drift(img, x0, x1, base):
+        """A little sand blown up against whatever has been lying here."""
+        for x in range(x0, x1):
+            h = 2 + int(round(1.4 * math.sin(x * 0.45)))
+            for y in range(base - h, base + 1):
+                img.putpixel((x, y), sand_l if y == base - h else sand)
+
+    def note(d, x, y):
+        d.rectangle([x, y, x + 6, y + 8], fill=paper, outline=O)
+        for i in (2, 4, 6):
+            d.line([x + 2, y + i, x + 4, y + i], fill=(150, 60, 50, 255))
+
+    # 1: the spare tyre
+    img = Image.new("RGBA", (30, 28), T)
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 1, 26, 25], fill=tyre, outline=O)
+    for i in range(12):
+        a = i * math.tau / 12
+        d.line([(14.5 + math.cos(a) * 9, 13 + math.sin(a) * 9.5), (14.5 + math.cos(a) * 11, 13 + math.sin(a) * 11.5)], fill=tyre_l)
+    d.ellipse([8, 6, 21, 20], fill=steel_d, outline=tyre_l)
+    d.ellipse([11, 9, 18, 17], fill=steel, outline=steel_d)
+    d.point([(14, 11), (12, 13), (17, 13), (14, 16)], fill=steel_l)
+    note(d, 17, 11)
+    drift(img, 1, 29, 27)
+    save(img, "environment/trail_tyre.png")
+
+    # 2: shop stock, one crate burst open
+    img = Image.new("RGBA", (48, 32), T)
+    d = ImageDraw.Draw(img)
+    for x, y in ((3, 13), (13, 0)):
+        d.rectangle([x, y, x + 17, y + 14], fill=wood, outline=O)
+        d.line([x + 1, y + 1, x + 16, y + 1], fill=wood_l)
+        d.line([x + 1, y + 7, x + 16, y + 7], fill=wood_d)
+        d.line([x + 2, y + 12, x + 15, y + 3], fill=wood_d)
+    d.polygon([(26, 28), (29, 15), (43, 17), (41, 29)], fill=wood_d, outline=O)
+    d.polygon([(28, 26), (30, 18), (40, 19), (39, 27)], fill=(44, 28, 24, 255))
+    for x, y, c in ((29, 23, (72, 160, 206, 255)), (34, 21, (96, 176, 84, 255)), (38, 24, (222, 176, 62, 255))):   # cans
+        d.rectangle([x, y, x + 3, y + 6], fill=c, outline=O)
+        d.point([x + 1, y + 1], fill=(240, 240, 236, 255))
+    note(d, 8, 16)
+    drift(img, 1, 47, 31)
+    save(img, "environment/trail_crates.png")
+
+    # 3: the driver's door, planted in the sand
+    img = Image.new("RGBA", (32, 36), T)
+    d = ImageDraw.Draw(img)
+    d.polygon([(6, 33), (3, 14), (11, 2), (24, 1), (28, 32)], fill=red, outline=O)
+    d.polygon([(7, 14), (13, 5), (22, 4), (24, 13)], fill=(72, 96, 112, 255), outline=O)
+    d.line([(12, 12), (16, 8), (15, 5)], fill=(176, 204, 212, 255))
+    d.line([5, 17, 25, 16], fill=lit)
+    d.line([6, 26, 26, 25], fill=dark)
+    d.rectangle([21, 19, 25, 20], fill=steel_l, outline=steel_d)
+    for x, y in ((8, 29), (10, 28), (22, 29), (24, 23)):
+        d.point([(x, y), (x + 1, y)], fill=(150, 84, 44, 255))
+    note(d, 10, 18)
+    drift(img, 1, 31, 35)
+    save(img, "environment/trail_door.png")
+
+    # The Scrapheap: sand and wreckage on two tyres, headlights for eyes
+    W, H = 56, 52
+    frames = []
+    for step in (0, 1):
+        r = random.Random(4)
+        img = Image.new("RGBA", (W, H), T)
+        d = ImageDraw.Draw(img)
+        up = step
+        for x, a, c in ((17, -0.55, wood), (27, -0.1, steel), (36, 0.35, wood), (40, 0.6, steel)):   # sticking out of its back
+            tip = (x + math.sin(a) * 23, 27 + up - math.cos(a) * 23)
+            d.line([(x, 27 + up), tip], fill=O, width=6)
+            d.line([(x, 27 + up), tip], fill=c, width=4)
+            d.line([(x - 1, 27 + up), (tip[0] - 1, tip[1])], fill=wood_l if c == wood else steel_l)
+        for x in (3, 38):                                                     # tyres it drags itself along on
+            lift = up if x == 3 else 1 - up
+            d.ellipse([x, 34 - lift, x + 14, 50 - lift], fill=tyre, outline=O)
+            d.ellipse([x + 4, 38 - lift, x + 10, 46 - lift], fill=steel_d, outline=tyre_l)
+        heights = [int(31 * math.sin(math.pi * (x - 4.5) / 47) ** 0.55 + 1.8 * math.sin(x * 0.8)) if 5 <= x <= 51 else 0 for x in range(W)]
+        base = 47
+        for x in range(5, 52):
+            top = base - max(1, heights[x]) + up
+            for y in range(top, base):
+                depth = y - top
+                c = (92, 64, 44, 255) if depth == 0 else sand_l if depth < 4 else sand if depth < 15 else (134, 96, 62, 255)
+                if depth > 3 and r.random() < 0.09:
+                    c = sand_d
+                img.putpixel((x, y), c)
+        d.polygon([(8, 33 + up), (12, 23 + up), (20, 24 + up), (18, 36 + up)], fill=red, outline=O)      # a piece of fender
+        d.line([(12, 25 + up), (18, 26 + up)], fill=lit)
+        d.rectangle([39, 29 + up, 47, 35 + up], fill=wood, outline=O)
+        d.line([40, 32 + up, 46, 32 + up], fill=wood_d)
+        for x in (20, 33):                                                    # headlights
+            d.ellipse([x - 1, 23 + up, x + 7, 31 + up], fill=steel_d, outline=O)
+            d.ellipse([x + 1, 25 + up, x + 5, 29 + up], fill=(255, 214, 92, 255))
+            d.rectangle([x + 2, 26 + up, x + 3, 27 + up], fill=(255, 250, 214, 255))
+        d.line([(19, 22 + up), (27, 24 + up)], fill=O, width=2)               # frown
+        d.line([(41, 22 + up), (33, 24 + up)], fill=O, width=2)
+        mouth = 35 + up
+        d.rectangle([18, mouth, 42, mouth + 8], fill=(26, 18, 22, 255), outline=O)                       # grille
+        for x in range(20, 42, 4):
+            d.rectangle([x, mouth + 1, x + 1, mouth + 7], fill=steel_l if x % 8 else steel)
+        frames.append(img)
+    save(sheet(frames), "enemies/scrapheap.png")
+
+
+# --------------------------------------------------------------------------
 # Upgrade / weapon icons (16x16)
 # --------------------------------------------------------------------------
 def gen_icons():
@@ -594,4 +721,5 @@ if __name__ == "__main__":
     gen_small()
     gen_environment()
     gen_wreck()
+    gen_trail()
     gen_icons()

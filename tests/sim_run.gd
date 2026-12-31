@@ -1,9 +1,10 @@
 extends Node
 ## Headless end-to-end simulation of a run, driven by a simple bot.
 ##
-##   godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- [--god] [--bot=kite|wander|idle] [--max-time=900] [--seed=1] [--hero=the_slayer] [--then-restart]
+##   godot --headless --fixed-fps 60 res://tests/sim_run.tscn -- [--god] [--bot=kite|wander|idle|quest] [--quest] [--max-time=900] [--seed=1] [--hero=the_slayer] [--then-restart]
 ##
 ## --god  player cannot die (verifies the full 10-minute flow + boss + victory)
+## --quest  the first quest is on; logs when each part of it is reached (use with --bot=quest)
 ## --then-restart  after the run ends, start a second run and play 20 s of it
 ## Bot modes are described in tests/test_bot.gd.
 ## Exits 0 if the run reached an end screen (and, with --god, was a victory).
@@ -29,6 +30,7 @@ var then_restart := false
 var _restart_t := -1.0
 var _first_game_id := 0
 var min_hp_ratio := 1.0
+var _quest_step := -1
 
 
 func _ready() -> void:
@@ -51,6 +53,8 @@ func _ready() -> void:
 			seed(int(arg.get_slice("=", 1)))
 	SaveManager.persist = false
 	SaveManager.load_game()
+	if OS.get_cmdline_user_args().has("--quest"):
+		Quests.start(Quests.ALL[0])
 
 
 func _process(delta: float) -> void:
@@ -92,6 +96,11 @@ func _process(delta: float) -> void:
 		if cards.get_child_count() > 0:
 			game.level_up_screen._open_time = 0
 			(cards.get_child(TestBot.choose_card(game.level_up_screen.current_offers)) as Button).pressed.emit()
+
+	if game._quest_run != null and game._quest_run.step != _quest_step:
+		_quest_step = game._quest_run.step
+		_log("[quest] %s at %s, lvl=%d hp=%d" % [QuestRun.Step.keys()[_quest_step], RunState.format_time(RunState.time),
+			RunState.level, ctx.player.health.health])
 
 	var rs := RunState
 	var minute := int(sim_time / 30.0)

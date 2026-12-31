@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	ctx.enemies.speed_scale = 1.0 + stage.speed_scale_per_minute * minutes
 
 	while _next_event < _events.size() and _events[_next_event].time <= t:
-		_run_event(_events[_next_event])
+		run_event(_events[_next_event])
 		_next_event += 1
 
 	if t >= stage.duration and not boss_spawned:
@@ -66,7 +66,8 @@ func _spawn_batch(enemy: EnemyData, count: int, cluster: bool) -> void:
 		ctx.enemies.spawn(enemy, pos)
 
 
-func _run_event(event: StageEvent) -> void:
+## Plays a scripted moment right away. Quests use this for their ambushes.
+func run_event(event: StageEvent) -> void:
 	if event.announcement != "":
 		Events.announcement.emit(event.announcement, event.subtitle, false)
 	AudioManager.play(event.sfx)
